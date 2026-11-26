@@ -3,14 +3,17 @@ import {
   BookOpen,
   CheckCircle2,
   ClipboardList,
+  Cloud,
   Download,
+  LogOut,
   Moon,
+  RefreshCw,
   RotateCcw,
   Sun,
   WifiOff,
 } from 'lucide-react';
-import type { ActiveTab } from '../../context/WorkbookContext';
-import { useWorkbook } from '../../context/WorkbookContext';
+import { useAuth } from '../../context/AuthContext';
+import { type ActiveTab, useWorkbook } from '../../context/WorkbookContext';
 
 interface AppShellProps {
   activeTab: ActiveTab;
@@ -29,7 +32,8 @@ export function AppShell({
   isOnline,
   children,
 }: AppShellProps) {
-  const { activeMistakes, settings, toggleTheme, units, progressMap } = useWorkbook();
+  const { activeMistakes, settings, toggleTheme, units, progressMap, syncStatus } = useWorkbook();
+  const { user, signOut } = useAuth();
 
   const overallStats = React.useMemo(() => {
     let checked = 0;
@@ -71,6 +75,47 @@ export function AppShell({
     onSelectTab(tab);
   };
 
+  const renderStatusPill = () => {
+    if (!isOnline || syncStatus === 'offline') {
+      return (
+        <span className="flex items-center gap-1.5 font-medium text-amber-700 dark:text-amber-300">
+          <WifiOff className="h-3.5 w-3.5" />
+          Offline Mode Active
+        </span>
+      );
+    }
+    if (user) {
+      if (syncStatus === 'syncing') {
+        return (
+          <span className="flex items-center gap-1.5 font-medium text-sky-700 dark:text-sky-300">
+            <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+            Syncing to Cloud...
+          </span>
+        );
+      }
+      if (syncStatus === 'error') {
+        return (
+          <span className="flex items-center gap-1.5 font-medium text-rose-700 dark:text-rose-300">
+            <Cloud className="h-3.5 w-3.5" />
+            Saved Locally (Retry Sync)
+          </span>
+        );
+      }
+      return (
+        <span className="flex items-center gap-1.5 font-medium text-emerald-700 dark:text-emerald-300">
+          <Cloud className="h-3.5 w-3.5" />
+          Cloud Synced
+        </span>
+      );
+    }
+    return (
+      <span className="flex items-center gap-1.5 font-medium text-slate-600 dark:text-slate-300">
+        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+        Local Ready (Offline Cached)
+      </span>
+    );
+  };
+
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-[#1E2430] transition-colors dark:bg-[#0F141F] dark:text-[#E8ECF4]">
       <div className="flex min-h-screen flex-col lg:flex-row">
@@ -86,7 +131,7 @@ export function AppShell({
                   Grammar Workbook
                 </h1>
                 <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                  CEFR B1 → C2 · 100% Local
+                  CEFR B1 → C2 · {user ? 'Cloud Sync' : '100% Local'}
                 </p>
               </div>
             </div>
@@ -143,22 +188,27 @@ export function AppShell({
             })}
           </nav>
 
-          <div className="border-t border-[#E6E1D6] p-4 dark:border-[#283349]">
-            <div className="mb-3 flex items-center justify-between rounded-lg bg-[#FAF8F5] px-3 py-2 text-xs dark:bg-[#0F141F]">
-              <span className="flex items-center gap-1.5 font-medium text-slate-600 dark:text-slate-300">
-                {isOnline ? (
-                  <>
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-                    Local Ready (Offline Cached)
-                  </>
-                ) : (
-                  <>
-                    <WifiOff className="h-3.5 w-3.5 text-amber-600" />
-                    Offline Mode Active
-                  </>
-                )}
-              </span>
+          <div className="space-y-2.5 border-t border-[#E6E1D6] p-4 dark:border-[#283349]">
+            <div className="flex items-center justify-between rounded-lg bg-[#FAF8F5] px-3 py-2 text-xs dark:bg-[#0F141F]">
+              {renderStatusPill()}
             </div>
+
+            {user?.email && (
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-[#E6E1D6] bg-[#FAF8F5] px-3 py-2 dark:border-[#283349] dark:bg-[#0F141F]">
+                <span className="truncate text-xs font-medium text-slate-600 dark:text-slate-300">
+                  {user.email}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void signOut()}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  Sign out
+                </button>
+              </div>
+            )}
+
             <button
               type="button"
               onClick={toggleTheme}
@@ -177,7 +227,7 @@ export function AppShell({
           </div>
         </aside>
 
-        {/* Mobile Top Bar (hidden when inside unit because UnitWorkspace has its own compact header) */}
+        {/* Mobile Top Bar (hidden inside unit) */}
         {!isInsideUnit && (
           <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#E6E1D6] bg-white/95 px-4 py-3 backdrop-blur lg:hidden dark:border-[#283349] dark:bg-[#131A28]/95">
             <div className="flex items-center gap-2.5">
@@ -199,6 +249,16 @@ export function AppShell({
                   <WifiOff className="h-3 w-3" />
                   Offline
                 </span>
+              )}
+              {user && (
+                <button
+                  type="button"
+                  aria-label="Sign out"
+                  onClick={() => void signOut()}
+                  className="rounded-lg border border-[#E6E1D6] bg-[#FAF8F5] p-2 text-rose-600 dark:border-[#283349] dark:bg-[#1C2538] dark:text-rose-400"
+                >
+                  <LogOut className="h-4 w-4" />
+                </button>
               )}
               <button
                 type="button"

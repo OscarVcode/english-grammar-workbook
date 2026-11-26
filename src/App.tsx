@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
+import { LoginScreen } from './components/auth/LoginScreen';
 import { AppShell } from './components/layout/AppShell';
 import { MistakeNotebookView } from './components/views/MistakeNotebookView';
 import { PacksAndInstallView } from './components/views/PacksAndInstallView';
 import { QuickPracticeView } from './components/views/QuickPracticeView';
 import { SyllabusView } from './components/views/SyllabusView';
 import { UnitWorkspace } from './components/workbook/UnitWorkspace';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { type ActiveTab, useWorkbook, WorkbookProvider } from './context/WorkbookContext';
 
 function WorkbookRouter() {
@@ -59,11 +61,33 @@ function WorkbookRouter() {
   );
 }
 
-export function App() {
+function AppGate() {
+  const { isCloudAuthEnabled, isAuthLoading, user, isAuthorized } = useAuth();
+
+  if (isCloudAuthEnabled && isAuthLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#FAF8F5] text-sm font-medium text-[#1B2A4A] dark:bg-[#0F141F] dark:text-slate-200">
+        Checking session...
+      </div>
+    );
+  }
+
+  if (isCloudAuthEnabled && (!user || !isAuthorized)) {
+    return <LoginScreen />;
+  }
+
   return (
-    <WorkbookProvider>
+    <WorkbookProvider authenticatedUserId={user?.id ?? null}>
       <WorkbookRouter />
     </WorkbookProvider>
+  );
+}
+
+export function App() {
+  return (
+    <AuthProvider>
+      <AppGate />
+    </AuthProvider>
   );
 }
 

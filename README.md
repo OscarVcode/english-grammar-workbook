@@ -109,9 +109,21 @@ npm run start:lan
 ### 6. Developer & Verification Commands
 ```bash
 npm run dev    # Start Vite development server with hot reload
-npm run test   # Run full Vitest suite (evaluator, pack validator, and 384-item curriculum integrity check)
+npm run test   # Run full Vitest suite (evaluator, pack validator, cloud sync, login, and 384-item curriculum check)
 npm run build  # Type-check and build production PWA bundle + Service Worker into /dist
 ```
+
+---
+
+## Optional Private Cloud Sync & Email OTP Login (Supabase + Vercel)
+
+By default (when no environment variables are set), the workbook opens directly in **100% local offline mode** with zero login walls.
+
+If you deploy your own private instance on **Vercel** with **Supabase**:
+1. Copy `.env.example` to `.env.local` (for local testing) or configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in your Vercel Project Environment Variables.
+2. Apply [`supabase/schema.sql`](supabase/schema.sql) in your Supabase SQL Editor and insert authorized email addresses into `public.allowed_emails`.
+3. Deploy the allowlist-guarded Edge Function [`supabase/functions/request-otp/index.ts`](supabase/functions/request-otp/index.ts) (`--no-verify-jwt`) and include `{{ .Token }}` in **Supabase Auth → Email Templates → Magic Link** so users receive a 6-digit verification code by email.
+4. Once enabled, users enter their email → receive a one-time code → sign in with lossless bidirectional sync between local `IndexedDB` and Supabase Postgres (protected by Row-Level Security).
 
 ---
 

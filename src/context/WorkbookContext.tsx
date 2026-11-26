@@ -1,6 +1,7 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { BUILT_IN_UNITS, findUnitItem, getUnitMaxScore } from '../data/curriculum';
 import { evaluateAnswer } from '../engine/answerEvaluator';
+import { mergeWorkbookStates, pullCloudState, pushCloudState } from '../storage/cloudSync';
 import {
   buildUpdatedMistakeEntry,
   clearAllData,
@@ -30,6 +31,7 @@ import type {
 } from '../types/workbook';
 
 export type ActiveTab = 'syllabus' | 'quick' | 'mistakes' | 'packs';
+export type SyncStatus = 'local' | 'syncing' | 'synced' | 'offline' | 'error';
 
 interface WorkbookContextValue {
   units: WorkbookUnit[];
@@ -39,6 +41,7 @@ interface WorkbookContextValue {
   activeMistakes: MistakeEntry[];
   settings: AppSettings;
   isLoaded: boolean;
+  syncStatus: SyncStatus;
   updateDraft: (unitId: string, itemId: string, value: string) => void;
   checkItem: (unit: WorkbookUnit, group: ExerciseGroup, itemId: string, overrideAnswer?: string) => EvaluationResult;
   checkGroup: (unit: WorkbookUnit, group: ExerciseGroup) => void;
@@ -79,12 +82,21 @@ function computeScoreSummary(unit: WorkbookUnit, evaluations: Record<string, Eva
   };
 }
 
-export function WorkbookProvider({ children }: { children: React.ReactNode }) {
+export function WorkbookProvider({
+  children,
+  authenticatedUserId,
+}: {
+  children: React.ReactNode;
+  authenticatedUserId?: string | null;
+}) {
   const [progressMap, setProgressMap] = useState<Record<string, UnitProgressState>>({});
   const [mistakesMap, setMistakesMap] = useState<Record<string, MistakeEntry>>({});
   const [customPacks, setCustomPacks] = useState<WorkbookPack[]>([]);
   const [settings, setSettings] = useState<AppSettings>({ theme: 'light', examMode: false });
   const [isLoaded, setIsLoaded] = useState(false);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>('local');
+  const hydratedUserRef = useRef<string | null>(null);
+  const suppressNextPushRef = useRef(false);
 
   const loadFromStorage = useCallback(async () => {
     const [progressList, mistakesList, packsList, savedSettings] = await Promise.all([
@@ -119,6 +131,88 @@ export function WorkbookProvider({ children }: { children: React.ReactNode }) {
       root.classList.remove('dark');
     }
   }, [settings.theme]);
+
+  // Initial pull & merge when a cloud user signs in
+  useEffect(() => {
+    if (!isLoaded) return;
+    if (!authenticatedUserId) {
+      hydratedUserRef.current = null;
+      setSyncStatus('local');
+      return;
+    }
+    if (hydratedUserRef.current === authenticatedUserId) return;
+
+    let cancelled = false;
+    const syncInitial = async () => {
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        setSyncStatus('offline');
+        return;
+      }
+      setSyncStatus('syncing');
+      try {
+        const [localSnapshot, remoteSnapshot] = await Promise.all([
+          exportAllData(),
+          pullCloudState(authenticatedUserId),
+        ]);
+        if (cancelled) return;
+
+        const merged = mergeWorkbookStates(localSnapshot, remoteSnapshot);
+        suppressNextPushRef.current = true;
+        await importAllData(merged);
+        await loadFromStorage();
+        await pushCloudState(authenticatedUserId, merged);
+
+        if (!cancelled) {
+          hydratedUserRef.current = authenticatedUserId;
+          setSyncStatus('synced');
+        }
+      } catch {
+        if (!cancelled) {
+          setSyncStatus(typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'error');
+        }
+      }
+    };
+
+    void syncInitial();
+    return () => {
+      cancelled = true;
+    };
+  }, [authenticatedUserId, isLoaded, loadFromStorage]);
+
+  // Debounced cloud push whenever local state mutates while signed in
+  useEffect(() => {
+    if (!isLoaded || !authenticatedUserId || hydratedUserRef.current !== authenticatedUserId) {
+      return;
+    }
+    if (suppressNextPushRef.current) {
+      suppressNextPushRef.current = false;
+      return;
+    }
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      setSyncStatus('offline');
+      return;
+    }
+
+    const timer = window.setTimeout(async () => {
+      setSyncStatus('syncing');
+      try {
+        const snapshot: WorkbookBackupData = {
+          schemaVersion: 1,
+          exportedAt: new Date().toISOString(),
+          progress: Object.values(progressMap),
+          mistakes: Object.values(mistakesMap),
+          packs: customPacks,
+          settings,
+        };
+        await pushCloudState(authenticatedUserId, snapshot);
+        setSyncStatus('synced');
+      } catch {
+        setSyncStatus(typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'error');
+      }
+    }, 1000);
+
+    return () => window.clearTimeout(timer);
+  }, [authenticatedUserId, isLoaded, progressMap, mistakesMap, customPacks, settings]);
 
   const units = useMemo<WorkbookUnit[]>(() => {
     const extraUnits = customPacks.flatMap((pack) =>
@@ -327,16 +421,18 @@ export function WorkbookProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  const removeCustomPack = useCallback(async (packId: string) => {
-    await deleteCustomPack(packId);
-    const affectedUnitIds = customPacks
-      .find((p) => p.packId === packId)
-      ?.units.map((u) => u.id) ?? [];
-    for (const uid of affectedUnitIds) {
-      await deleteUnitProgress(uid);
-    }
-    setCustomPacks((prev) => prev.filter((p) => p.packId !== packId));
-  }, [customPacks]);
+  const removeCustomPack = useCallback(
+    async (packId: string) => {
+      await deleteCustomPack(packId);
+      const affectedUnitIds =
+        customPacks.find((p) => p.packId === packId)?.units.map((u) => u.id) ?? [];
+      for (const uid of affectedUnitIds) {
+        await deleteUnitProgress(uid);
+      }
+      setCustomPacks((prev) => prev.filter((p) => p.packId !== packId));
+    },
+    [customPacks]
+  );
 
   const toggleTheme = useCallback(() => {
     setSettings((prev) => {
@@ -416,6 +512,7 @@ export function WorkbookProvider({ children }: { children: React.ReactNode }) {
     activeMistakes,
     settings,
     isLoaded,
+    syncStatus,
     updateDraft,
     checkItem,
     checkGroup,
