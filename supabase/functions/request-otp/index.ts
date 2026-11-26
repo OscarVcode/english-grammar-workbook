@@ -59,6 +59,13 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ error: 'This email address is not authorized for access.' }, 403);
     }
 
+    // Pre-confirm allowlisted users so Supabase Auth always dispatches the Magic Link / OTP
+    // template instead of a first-time "Confirm signup" redirect link.
+    await adminClient.auth.admin.createUser({
+      email: normalizedEmail,
+      email_confirm: true,
+    });
+
     const publicClient = createClient(supabaseUrl, anonKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
@@ -66,8 +73,8 @@ Deno.serve(async (req: Request) => {
     const { error: otpError } = await publicClient.auth.signInWithOtp({
       email: normalizedEmail,
       options: {
-        shouldCreateUser: true,
-        ...(payload.redirectTo ? { emailRedirectTo: payload.redirectTo } : {}),
+        shouldCreateUser: false,
+        emailRedirectTo: payload.redirectTo || 'https://english-grammar-workbook.vercel.app',
       },
     });
 
