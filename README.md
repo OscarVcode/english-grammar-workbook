@@ -2,47 +2,69 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-1B2A4A.svg)](LICENSE)
 [![CEFR Levels](https://img.shields.io/badge/CEFR-B1%20%C2%B7%20B2%20%C2%B7%20C1%20%C2%B7%20C2-B45309.svg)](#syllabus--temario-b1c2)
-[![Offline PWA](https://img.shields.io/badge/PWA-100%25%20Offline-059669.svg)](#c%C3%B3mo-descargarla-y-montarla-en-tu-ordenador--local-setup)
+[![Web & Mobile PWA](https://img.shields.io/badge/Web%20%26%20Mobile-100%25%20Offline%20PWA-059669.svg)](#vista-web-vs-vista-m%C3%B3vil--web--mobile-experience)
 [![Built with Google Gemini 4](https://img.shields.io/badge/Built%20with-Google%20Gemini%204%20(Antigravity)-4285F4.svg)](#licencia-y-autor%C3%ADa--license--ai-attribution)
 
-> **Español:** Cuaderno interactivo de gramática inglesa y *Use of English* estilo Cambridge desde el nivel **B1 hasta C2**, diseñado como **PWA 100% local y sin conexión** para ordenador y móvil.
+> **Español:** Cuaderno interactivo de gramática inglesa y *Use of English* estilo Cambridge desde el nivel **B1 hasta C2**, diseñado como **PWA instalable 100% local y sin conexión** con experiencia adaptada tanto para **Web/Escritorio** como para **Móvil (iOS y Android)**.
 >
-> **English:** An open-source, **100% local & offline-first Progressive Web App (PWA)** built as an interactive **English Grammar & Cambridge Use of English Workbook** spanning **CEFR B1 to C2** in full English immersion.
+> **English:** An open-source, **100% local & offline-first Progressive Web App (PWA)** built as an interactive **English Grammar & Cambridge Use of English Workbook** spanning **CEFR B1 to C2** in full English immersion across **Desktop Web** and **Mobile**.
 
 ---
 
 ## ¿Qué es esta aplicación? / What is this app?
 
 **Español:**
-Esta aplicación nace para practicar gramática inglesa de forma seria y directa, sin suscripciones, sin cuentas en la nube, sin publicidad y sin necesidad de internet ni claves de API. Combina fichas de referencia claras (estilo *English / Advanced Grammar in Use*) con ejercicios progresivos tipo *Cambridge FCE / CAE / CPE Use of English*. Todo tu progreso se guarda localmente en tu navegador (`IndexedDB`).
+Esta aplicación nace para practicar gramática inglesa de forma seria y directa, sin suscripciones, sin cuentas en la nube, sin publicidad y sin necesidad de internet ni claves de API. Combina fichas de referencia claras (estilo *English / Advanced Grammar in Use*) con ejercicios progresivos tipo *Cambridge FCE / CAE / CPE Use of English*. Todo tu progreso se guarda localmente en tu dispositivo (`IndexedDB`).
 
 **English:**
 This app is a distraction-free grammar workbook designed for independent learners. It pairs structured reference sheets (*Sections A–D*, comparison tables, and common pitfalls) with Cambridge-style workbook drills. Everything runs locally in your browser with zero external APIs, zero accounts, and full offline PWA support.
 
 ---
 
-## Características principales / Key Features
+## Vista Web vs. Vista Móvil / Web & Mobile Experience
 
-- **24 unidades completas · 384 ejercicios (`B1 → C2`)** en inmersión total en inglés.
-- **5 formatos reales de Workbook & Cambridge *Use of English*:**
-  1. **Gap-Fill (Open & Guided Cloze):** Huecos integrados dentro de la oración.
-  2. **Key Word Transformations:** Comprueba que la palabra clave en mayúsculas no haya cambiado, cuenta las palabras según las reglas oficiales de Cambridge (`can't`/`cannot` = 1 palabra; el resto de contracciones = 2) y otorga puntuación parcial `0 / 1 / 2`.
-  3. **Word Formation:** Derivación morfológica a partir de la palabra raíz en margen.
-  4. **Error Correction (*Right or Wrong?*):** Corrige la parte errónea o marca `OK` si la frase ya es correcta.
-  5. **Multiple Choice Nuance:** Matices de gramática, aspecto y registro.
-- **Evaluador tolerante pero riguroso:** Normaliza apóstrofes tipográficos del teclado móvil (`’` → `'`), acepta contracciones y formas plenas (`hadn't / had not`), y enlaza cada explicación directamente con la sección de teoría correspondiente (`→ See Section B`).
-- **Vista Web y Vista Móvil optimizadas:**
-  - **Escritorio:** Diseño editorial a doble página (*Study Sheet* a la izquierda + ejercicios a la derecha), con **Exam Mode** (oculta la teoría) y **Night Study Mode** (modo oscuro).
-  - **Móvil:** Selector fijo `Study Sheet | Exercises`, botón flotante **Peek Rules** para consultar la regla sin perder tu avance, navegación inferior adaptada a `safe-area` e inputs sin autocorrector.
-- **Herramientas de estudio y privacidad local:**
-  - Autoguardado automático de borradores en `IndexedDB` y botón **Erase** (goma de borrar) por bloque o unidad.
-  - **Mistake Notebook:** Guarda tus fallos automáticamente y los gradúa tras acertarlos **2 veces seguidas** en repaso.
-  - **Quick Mixed Worksheet:** Genera hojas mixtas al instante filtrando por niveles (`B1–C2`) y tipos de ejercicio.
-  - **Packs JSON & Backups:** Importa nuevos packs `.json` (incluye plantilla descargable) y exporta/importa copias de seguridad de tu progreso.
+La aplicación está diseñada con dos disposiciones nativas según el tamaño de pantalla y puede instalarse localmente tanto en ordenador como en teléfono móvil (iPhone / Android):
+
+| Aspecto / Feature | Vista Web / Desktop (`>= 1024px`) | Vista Móvil / Mobile (`< 1024px` — iOS & Android) |
+| :--- | :--- | :--- |
+| **Distribución / Layout** | **Cuaderno abierto a doble página:** *Study Sheet* fija a la izquierda + hoja de ejercicios a la derecha. | **Selector fijo superior (`Study Sheet \| Exercises`)** con contador de progreso en vivo. |
+| **Consulta rápida de reglas** | Lectura simultánea en la página izquierda y salto directo con `→ See Section X`. | **Botón flotante `Peek Rules`:** abre un cajón inferior deslizable con la teoría sin perder tu posición ni tus respuestas; al pulsar `→ See Section X` salta directo a la regla. |
+| **Modo Examen / Focus** | **Exam Mode:** oculta la ficha de teoría con un clic para ponerte a prueba sin ayudas. | Flujo enfocado por pestaña para aprovechar todo el ancho de pantalla. |
+| **Navegación** | Barra lateral fija con progreso global, accesos a *Syllabus*, *Quick Worksheet*, *Mistake Notebook* (con contador de fallos activos) y *Packs & Install*. | **Barra inferior fija** ergonómica para el pulgar con soporte `safe-area-inset-bottom` para uso a pantalla completa tras *Añadir a pantalla de inicio*. |
+| **Escritura / Teclado** | Corrección rápida con la tecla `Enter` en cualquier hueco o transformación. | Inputs configurados con **`autocorrect="off"`, `autocapitalize="off"` y `spellcheck="false"`** + normalización automática de apóstrofes tipográficos (`’` → `'`). |
+| **Instalación 100% Offline** | Instalable en 1 clic como app de escritorio independiente (Chrome, Edge, Brave, Safari *Añadir al Dock*). | Instalable por Wi-Fi local (`npm run start:lan`) mediante *Añadir a pantalla de inicio* (iOS) o *Instalar aplicación* (Android). |
 
 ---
 
-## Syllabus / Temario (B1–C2)
+## Funcionalidades Completas del Workbook / Complete Workbook Features
+
+### 1. Motor de 5 formatos reales de Workbook & Cambridge *Use of English*
+- **Gap-Fill (Open & Guided Cloze):** Huecos integrados dentro de la oración con indicación opcional entre paréntesis (p. ej. `(not / see)`).
+- **Key Word Transformations (estilo Cambridge B2–C2):**
+  - Valida que la **palabra clave en mayúsculas** aparezca exactamente sin modificar.
+  - Muestra un **contador de palabras en vivo** según las reglas oficiales de Cambridge (`can't` / `cannot` = 1 palabra; el resto de contracciones con apóstrofe como `don't`, `hadn't`, `I've` = 2 palabras; palabras con guion = 1 palabra).
+  - Concede **puntuación parcial `0 / 1 / 2` puntos** cuando aciertas una de las dos mitades de la transformación.
+- **Word Formation:** Derivación morfológica a partir de la palabra raíz destacada en el margen (`MAINTAIN` → `maintenance`).
+- **Error Correction (*Right or Wrong?*):** Botón rápido **`Correct (OK)`** si la frase es impecable, o caja de texto para escribir la corrección (acepta tanto el fragmento corregido como la frase completa).
+- **Multiple Choice Nuance:** Elección entre 4 opciones con matices finos de gramática, aspecto verbal y registro.
+
+### 2. Corrección inteligente y explicaciones enlazadas
+- Acepta automáticamente contracciones y formas plenas (`hadn't / had not`), variantes opcionales y normaliza mayúsculas/puntuación según el ejercicio.
+- Cada respuesta corregida incluye la solución aceptada, una explicación gramatical clara en inglés y un botón **`See Section A/B/C`** que resalta la regla exacta en la ficha de estudio.
+
+### 3. Persistencia local, borrado tipo goma y herramientas de repaso
+- **Autoguardado en `IndexedDB`:** Tus borradores se guardan al instante mientras escribes (con respaldo automático en `localStorage`).
+- **Botón `Erase` (Goma de borrar):** Borra un bloque concreto (`Erase`) o toda una unidad (`Erase Whole Unit`) para repetir ejercicios desde cero conservando tu mejor puntuación histórica.
+- **Mistake Notebook (Cuaderno de Errores):** Cada fallo queda registrado con tu última respuesta errónea y el número de fallos; al practicarlo de nuevo, un ítem se gradúa como **Mastered** cuando lo aciertas **2 veces seguidas**.
+- **Quick Mixed Worksheet:** Generador instantáneo de hojas mixtas (`10`, `15` o `20` preguntas) filtrando por niveles (`B1–C2`) y tipos de ejercicio.
+- **Paper Light Mode & Night Study Mode:** Tema claro tipo papel editorial (`#FAF8F5`) y modo oscuro nocturno conmutables en cualquier pantalla.
+- **Packs JSON y Copias de Seguridad Portables:**
+  - Descarga la plantilla `sample-workbook-pack.json` e importa nuevos packs `.json` validados automáticamente.
+  - Exporta e importa tu progreso completo en `.json` para mover tus avances y packs entre el ordenador y el móvil sin usar servidores externos.
+
+---
+
+## Syllabus / Temario (24 Unidades · 384 Ejercicios · B1–C2)
 
 | Nivel / Level | Unidades / Units |
 | :--- | :--- |
