@@ -1,0 +1,32 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --wb-paper: #faf8f5;
+    --wb-sheet: #ffffff;
+    --wb-ink: #1b2a4a;
+    --wb-rule: #e6e1d6;
+  }
+
+  .dark {
+    --wb-paper: #0f141f;
+    --wb-sheet: #161d2c;
+    --wb-ink: #e8ecf4;
+    --wb-rule: #283349;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+.workbook-ruled {
+  background-image: linear-gradient(to bottom, transparent 31px, rgba(27, 42, 74, 0.045) 32px);
+  background-size: 100% 32px;
+}
+
+.dark .workbook-ruled {
+  background-image: linear-gradient(to bottom, transparent 31px, rgba(232, 236, 244, 0.04) 32px);
+  background-size: 100% 32px;
+}
