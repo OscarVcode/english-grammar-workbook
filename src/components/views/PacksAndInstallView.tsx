@@ -302,6 +302,21 @@ export function PacksAndInstallView() {
           )}
         </div>
       </section>
+
+      {/* Independent Educational Disclaimer */}
+      <section className="rounded-2xl border border-[#E6E1D6] bg-[#FAF8F5] p-4 text-[11px] leading-relaxed text-slate-500 dark:border-[#283349] dark:bg-[#0F141F] dark:text-slate-400">
+        <p className="font-semibold text-slate-600 dark:text-slate-300">
+          Independent Open-Source Educational Project
+        </p>
+        <p className="mt-1">
+          Released under the MIT License. All 24 grammar study sheets and 384 exercises are original content.
+          CEFR levels (B1–C2) reference the Common European Framework of Reference for Languages developed by
+          the Council of Europe. This project is not affiliated with, endorsed by, or sponsored by Cambridge
+          University Press &amp; Assessment or the Council of Europe; any exam names (such as B2 First / FCE,
+          C1 Advanced / CAE, or C2 Proficiency / CPE) are trademarks of their respective owners referenced
+          solely to indicate target proficiency level.
+        </p>
+      </section>
     </div>
   );
 }

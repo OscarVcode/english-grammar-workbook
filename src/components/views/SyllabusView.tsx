@@ -53,7 +53,7 @@ export function SyllabusView({ onOpenUnit }: SyllabusViewProps) {
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1B2A4A]/10 px-3 py-1 text-xs font-semibold text-[#1B2A4A] dark:bg-amber-500/15 dark:text-amber-300">
               <Sparkles className="h-3.5 w-3.5" />
-              Grammar in Use + Cambridge Use of English
+              Structured Grammar Reference + Use of English
             </span>
             <h2 className="mt-2 font-serif text-2xl font-bold tracking-tight text-[#1B2A4A] sm:text-3xl dark:text-white">
               English Grammar Workbook

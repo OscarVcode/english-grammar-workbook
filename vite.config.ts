@@ -14,7 +14,7 @@ export default defineConfig({
         name: 'Grammar & Use of English Workbook (B1–C2)',
         short_name: 'Workbook B1–C2',
         description:
-          'Interactive offline English Grammar & Cambridge Use of English workbook spanning CEFR B1 to C2.',
+          'Interactive offline English Grammar & Use of English workbook spanning CEFR B1 to C2.',
         theme_color: '#1B2A4A',
         background_color: '#FAF8F5',
         display: 'standalone',
@@ -44,6 +44,22 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor-react': ['react', 'react-dom'],
+          'vendor-supabase': ['@supabase/supabase-js'],
+          curriculum: [
+            './src/data/units/b1.ts',
+            './src/data/units/b2.ts',
+            './src/data/units/c1.ts',
+            './src/data/units/c2.ts',
+          ],
+        },
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     globals: true,

@@ -70,11 +70,13 @@ Deno.serve(async (req: Request) => {
       auth: { autoRefreshToken: false, persistSession: false },
     });
 
+    const redirectTarget = payload.redirectTo || Deno.env.get('SITE_URL') || undefined;
+
     const { error: otpError } = await publicClient.auth.signInWithOtp({
       email: normalizedEmail,
       options: {
         shouldCreateUser: false,
-        emailRedirectTo: payload.redirectTo || 'https://english.vinaja.es',
+        ...(redirectTarget ? { emailRedirectTo: redirectTarget } : {}),
       },
     });
 

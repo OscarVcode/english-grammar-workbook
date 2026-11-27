@@ -1,11 +1,12 @@
 # English Grammar & Use of English Workbook (B1–C2)
 
+[![CI](https://github.com/OscarVcode/english-grammar-workbook/actions/workflows/ci.yml/badge.svg)](https://github.com/OscarVcode/english-grammar-workbook/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-1B2A4A.svg)](LICENSE)
 [![CEFR Levels](https://img.shields.io/badge/CEFR-B1%20%C2%B7%20B2%20%C2%B7%20C1%20%C2%B7%20C2-B45309.svg)](#complete-syllabus-24-units--384-exercises--cefr-b1c2)
 [![Web & Mobile PWA](https://img.shields.io/badge/Web%20%26%20Mobile-100%25%20Offline%20PWA-059669.svg)](#web--mobile-cross-platform-experience)
 [![Built with Google Gemini 4](https://img.shields.io/badge/Built%20with-Google%20Gemini%204%20(Antigravity)-4285F4.svg)](#license--ai-model-attribution)
 
-An open-source, **100% local and offline-first Progressive Web App (PWA)** designed as an interactive **English Grammar & Cambridge *Use of English* Workbook** spanning **CEFR B1 through C2** in full English immersion across **Desktop Web** and **Mobile (iOS & Android)**.
+An open-source, **100% local and offline-first Progressive Web App (PWA)** designed as an interactive **English Grammar & *Use of English* Workbook** aligned with **CEFR B1 through C2** in full English immersion across **Desktop Web** and **Mobile (iOS & Android)**.
 
 ---
 
@@ -14,10 +15,10 @@ An open-source, **100% local and offline-first Progressive Web App (PWA)** desig
 This project is a distraction-free English grammar workbook built for independent learners who want structured, rigorous practice without subscriptions, cloud accounts, ads, internet requirements, or external API keys.
 
 It blends two proven pedagogical formats:
-1. **Structured Grammar Study Sheets** (inspired by *English / Advanced Grammar in Use*): concise `Sections A–D`, side-by-side comparison tables, register notes, and highlighted *Watch out* pitfall callouts.
-2. **Progressive Workbook Drills** (inspired by *Cambridge FCE / CAE / CPE Use of English*): 384 carefully authored exercises with instant validation, grammatical explanations, and direct links back to the exact rule.
+1. **Structured Grammar Study Sheets**: concise `Sections A–D`, side-by-side comparison tables, register notes, and highlighted *Watch out* pitfall callouts.
+2. **Progressive Workbook Drills**: 384 original exercises with instant validation, grammatical explanations, and direct links back to the exact rule.
 
-All progress, drafts, mistake tracking, and custom exercise packs stay 100% private on your own device (`IndexedDB`).
+Out of the box, all progress, drafts, mistake tracking, and custom exercise packs run **100% locally** in your browser (`IndexedDB`) with **no login screen and no backend required**.
 
 ---
 
@@ -40,10 +41,10 @@ The interface adapts automatically between a **Two-Page Desktop Workbook** and a
 
 ### 1. Five Authentic Exercise Engines
 - **Gap-Fill (Open & Guided Cloze):** Inline underlined blanks rendered directly inside sentences, with optional bracketed prompts such as `(not / see)`.
-- **Key Word Transformations (Cambridge B2–C2 Style):**
+- **Key Word Transformations:**
   - Enforces exact usage of the **unchanged uppercase key word**.
-  - Displays a **live Cambridge word-count pill** (`can't` and `cannot` count as 1 word; other apostrophe contractions such as `don't`, `hadn't`, `I've` count as 2 words; hyphenated words count as 1 word).
-  - Supports **Cambridge-style `0 / 1 / 2` partial credit** when one half of the target structure is accurate.
+  - Displays a **live word-count pill** following standard exam counting conventions (`can't` and `cannot` count as 1 word; other apostrophe contractions such as `don't`, `hadn't`, `I've` count as 2 words; hyphenated words count as 1 word).
+  - Supports **`0 / 1 / 2` partial credit** when one half of the target structure is accurate.
 - **Word Formation:** Morphological stem derivation from the uppercase root word displayed in the margin (e.g., `MAINTAIN` → `maintenance`).
 - **Error Correction (*Right or Wrong?*):** One-tap **`Correct (OK)`** toggle when a sentence is already grammatical, or rewrite the erroneous span / full sentence.
 - **Multiple Choice Nuance:** Four subtle options testing grammar, aspect, collocation, and register.
@@ -69,11 +70,13 @@ The interface adapts automatically between a **Two-Page Desktop Workbook** and a
 | **B1** *(Intermediate)* | **1.** Present Perfect Simple vs Continuous & Past Simple · **2.** Narrative Tenses & Past Habits (`used to` / `would`) · **3.** Future Forms in Context · **4.** Modals of Obligation, Prohibition & Advice · **5.** First & Second Conditionals (`unless`, `in case`, `provided`) · **6.** Defining/Non-Defining Relative Clauses & Core Passive |
 | **B2** *(Upper-Intermediate / FCE)* | **7.** Third & Mixed Conditionals + Wishes & Regrets · **8.** Past Modals of Deduction, Speculation & Criticism · **9.** Advanced Passive & Causative Constructions · **10.** Gerunds & Infinitives with Meaning Shifts · **11.** Reported Speech & Reporting Verb Structures · **12.** Contrast, Purpose & Result Linkers + Word Formation |
 | **C1** *(Advanced / CAE)* | **13.** Negative & Restrictive Inversion (`Never before`, `Hardly...when`, `Not until`) · **14.** Cleft Sentences & Fronting for Emphasis · **15.** Participle Clauses & Reduced Clauses · **16.** Formal & Inverted Conditionals (`Should you`, `Were they to`, `Had it not been for`) · **17.** Unreal Past, Mandative Subjunctive & Hedging · **18.** Complex Quantifiers, Determiners & Dependent Prepositions |
-| **C2** *(Proficiency / CPE)* | **19.** Subtle Modal & Aspectual Nuances (`may well`, `was to have done`, `will/would`) · **20.** Ellipsis, Substitution & Discourse Cohesion · **21.** Nominalisation & High-Register Restructuring (`by virtue of`, `on no account`) · **22.** CPE Multi-Shift Key Word Transformations · **23.** Pied-Piping & Advanced Subordinators (`whereby`, `insofar as`, `albeit`) · **24.** CPE Mastery Mixed Diagnostic |
+| **C2** *(Proficiency / CPE)* | **19.** Subtle Modal & Aspectual Nuances (`may well`, `was to have done`, `will/would`) · **20.** Ellipsis, Substitution & Discourse Cohesion · **21.** Nominalisation & High-Register Restructuring (`by virtue of`, `on no account`) · **22.** C2 Multi-Shift Key Word Transformations · **23.** Pied-Piping & Advanced Subordinators (`whereby`, `insofar as`, `albeit`) · **24.** C2 Mastery Mixed Diagnostic |
 
 ---
 
 ## Step-by-Step Local Setup Guide (Desktop & Mobile)
+
+Running locally from this repository requires **zero accounts, zero API keys, and zero external services**. When `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` are unset (default on a fresh clone), the app boots straight into **100% local offline mode**.
 
 ### 1. Prerequisite
 Install **[Node.js](https://nodejs.org/)** (**v18 LTS or newer** — works on macOS, Windows, and Linux).
@@ -97,6 +100,8 @@ npm run start:local
 ```
 Open `http://localhost:4173` in Chrome, Edge, Brave, or Safari and click **Install App** in the address bar (in macOS Safari: **File → Add to Dock**). Once installed, it launches as a standalone desktop window and works 100% offline.
 
+*(If you also configured `.env.local` for cloud testing and want to force standalone offline mode without login, run `npm run start:offline` or `npm run dev:offline`.)*
+
 ### 5. Install on Mobile (iPhone / Android) over Local Wi-Fi
 ```bash
 npm run start:lan
@@ -108,22 +113,29 @@ npm run start:lan
 
 ### 6. Developer & Verification Commands
 ```bash
-npm run dev    # Start Vite development server with hot reload
-npm run test   # Run full Vitest suite (evaluator, pack validator, cloud sync, login, and 384-item curriculum check)
-npm run build  # Type-check and build production PWA bundle + Service Worker into /dist
+npm run dev          # Start Vite development server with hot reload
+npm run dev:offline  # Start Vite dev server forcing 100% local offline mode (no login)
+npm run test         # Run full Vitest suite (evaluator, pack validator, cloud sync, login, and 384-item curriculum check)
+npm run build        # Type-check and build production PWA bundle + Service Worker into /dist
 ```
 
 ---
 
 ## Optional Private Cloud Sync & Email OTP Login (Supabase + Vercel)
 
-By default (when no environment variables are set), the workbook opens directly in **100% local offline mode** with zero login walls.
-
 If you deploy your own private instance on **Vercel** with **Supabase**:
 1. Copy `.env.example` to `.env.local` (for local testing) or configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in your Vercel Project Environment Variables.
 2. Apply [`supabase/schema.sql`](supabase/schema.sql) in your Supabase SQL Editor and insert authorized email addresses into `public.allowed_emails`.
-3. Deploy the allowlist-guarded Edge Function [`supabase/functions/request-otp/index.ts`](supabase/functions/request-otp/index.ts) (`--no-verify-jwt`) and include `{{ .Token }}` in **Supabase Auth → Email Templates → Magic Link** so users receive a 6-digit verification code by email.
+3. Deploy the allowlist-guarded Edge Function [`supabase/functions/request-otp/index.ts`](supabase/functions/request-otp/index.ts) (`--no-verify-jwt`), optionally set `SITE_URL` in Edge Function secrets, and include `{{ .Token }}` in **Supabase Auth → Email Templates → Magic Link** so users receive a 6-digit verification code by email.
 4. Once enabled, users enter their email → receive a one-time code → sign in with lossless bidirectional sync between local `IndexedDB` and Supabase Postgres (protected by Row-Level Security).
+
+---
+
+## Legal, Content & Trademark Disclaimer
+
+- **Original Educational Content:** All application code, grammar explanations, tables, and all 384 workbook exercises were written as original educational material for this open-source project; no copyrighted textbook passages or official past examination papers are reproduced.
+- **CEFR Standard Attribution:** Proficiency levels (`B1`, `B2`, `C1`, `C2`) align with the *Common European Framework of Reference for Languages (CEFR)* developed by the Council of Europe.
+- **Non-Affiliation & Trademarks:** This is an independent open-source project and is **not** affiliated with, endorsed by, sponsored by, or approved by Cambridge University Press & Assessment or the Council of Europe. Any examination or reference names mentioned to describe target proficiency levels (such as *B2 First / FCE*, *C1 Advanced / CAE*, *C2 Proficiency / CPE*, or *Grammar in Use*) are registered trademarks of their respective owners.
 
 ---
 

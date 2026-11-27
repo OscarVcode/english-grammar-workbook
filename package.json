@@ -1,7 +1,7 @@
 {
   "name": "english-grammar-workbook",
   "version": "1.0.0",
-  "description": "100% offline English Grammar & Cambridge Use of English Workbook PWA from CEFR B1 to C2 (24 units, 384 interactive exercises).",
+  "description": "100% offline English Grammar & Use of English Workbook PWA from CEFR B1 to C2 (24 units, 384 interactive exercises).",
   "license": "MIT",
   "author": "Óscar Vinaja (@OscarVcode)",
   "repository": {
@@ -12,7 +12,6 @@
     "english",
     "grammar",
     "workbook",
-    "cambridge",
     "use-of-english",
     "cefr",
     "b1",
@@ -25,9 +24,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:offline": "VITE_SUPABASE_URL= VITE_SUPABASE_PUBLISHABLE_KEY= vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview --port 4173",
     "start:local": "npm run build && vite preview --port 4173",
+    "start:offline": "VITE_SUPABASE_URL= VITE_SUPABASE_PUBLISHABLE_KEY= npm run build && vite preview --port 4173",
     "start:lan": "npm run build && vite preview --host --port 4173",
     "test": "vitest run"
   },

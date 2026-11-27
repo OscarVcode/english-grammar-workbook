@@ -119,7 +119,7 @@ export function QuickPracticeView({ onOpenUnit }: QuickPracticeViewProps) {
               Quick Mixed Worksheet
             </h2>
             <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-              Generate an instant mixed Cambridge-style practice sheet across your chosen CEFR levels and exercise formats.
+              Generate an instant mixed Use of English practice sheet across your chosen CEFR levels and exercise formats.
             </p>
           </div>
           <button
