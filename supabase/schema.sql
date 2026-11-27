@@ -71,3 +71,35 @@ create policy "Allowed users can update own workbook state"
       where ae.email = lower((select auth.jwt()) ->> 'email')
     )
   );
+
+-- Enforce allowlist directly on auth.users so direct sign-up or OTP API calls
+-- bypassing the Edge Function are rejected at the database level.
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+grant usage on schema private to supabase_auth_admin;
+
+create or replace function private.enforce_allowed_emails_on_auth_users()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not exists (
+    select 1
+    from public.allowed_emails ae
+    where ae.email = lower(trim(coalesce(new.email, '')))
+  ) then
+    raise exception 'Sign-up rejected: email address is not on the allowlist.';
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function private.enforce_allowed_emails_on_auth_users() from public, anon, authenticated;
+grant execute on function private.enforce_allowed_emails_on_auth_users() to supabase_auth_admin;
+
+create or replace trigger trg_enforce_allowed_emails_on_auth_users
+  before insert on auth.users
+  for each row
+  execute function private.enforce_allowed_emails_on_auth_users();
