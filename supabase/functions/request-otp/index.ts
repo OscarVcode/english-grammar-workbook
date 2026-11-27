@@ -74,7 +74,7 @@ Deno.serve(async (req: Request) => {
       email: normalizedEmail,
       options: {
         shouldCreateUser: false,
-        emailRedirectTo: payload.redirectTo || 'https://english-grammar-workbook.vercel.app',
+        emailRedirectTo: payload.redirectTo || 'https://english.vinaja.es',
       },
     });
 
