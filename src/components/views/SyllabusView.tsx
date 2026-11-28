@@ -21,13 +21,29 @@ const TYPE_LABELS: Record<ExerciseType, string> = {
 export function SyllabusView({ onOpenUnit }: SyllabusViewProps) {
   const { units, progressMap, getLevelStats } = useWorkbook();
   const [selectedLevel, setSelectedLevel] = useState<'ALL' | CEFRLevel>('ALL');
+  const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [statusFilter, setStatusFilter] = useState<'all' | 'todo' | 'in_progress' | 'done'>('all');
   const [query, setQuery] = useState('');
+
+  const availableCategories = useMemo(() => {
+    const cats: string[] = [];
+    for (const u of units) {
+      if (selectedLevel !== 'ALL' && u.level !== selectedLevel) continue;
+      if (!cats.includes(u.category)) cats.push(u.category);
+    }
+    return cats;
+  }, [units, selectedLevel]);
+
+  const handleSelectLevel = (lvl: 'ALL' | CEFRLevel) => {
+    setSelectedLevel(lvl);
+    setSelectedCategory('ALL');
+  };
 
   const filteredUnits = useMemo(() => {
     const q = query.trim().toLowerCase();
     return units.filter((u) => {
       if (selectedLevel !== 'ALL' && u.level !== selectedLevel) return false;
+      if (selectedCategory !== 'ALL' && u.category !== selectedCategory) return false;
       if (q) {
         const hay = `${u.title} ${u.subtitle} ${u.category} ${u.level}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -43,7 +59,23 @@ export function SyllabusView({ onOpenUnit }: SyllabusViewProps) {
 
       return true;
     });
-  }, [units, selectedLevel, statusFilter, query, progressMap]);
+  }, [units, selectedLevel, selectedCategory, statusFilter, query, progressMap]);
+
+  const groupedSections = useMemo(() => {
+    const groups: { key: string; level: CEFRLevel; category: string; units: WorkbookUnit[] }[] = [];
+    const byKey = new Map<string, (typeof groups)[number]>();
+    for (const u of filteredUnits) {
+      const key = `${u.level}::${u.category}`;
+      let group = byKey.get(key);
+      if (!group) {
+        group = { key, level: u.level, category: u.category, units: [] };
+        byKey.set(key, group);
+        groups.push(group);
+      }
+      group.units.push(u);
+    }
+    return groups;
+  }, [filteredUnits]);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
@@ -59,7 +91,7 @@ export function SyllabusView({ onOpenUnit }: SyllabusViewProps) {
               English Grammar Workbook
             </h2>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-              Concise reference rules paired with progressive workbook drills from B1 Intermediate to C2 Proficiency.
+              Single-focus atomic lessons paired with progressive workbook drills from B1 Intermediate to C2 Proficiency.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -70,7 +102,7 @@ export function SyllabusView({ onOpenUnit }: SyllabusViewProps) {
                 <button
                   key={lvl}
                   type="button"
-                  onClick={() => setSelectedLevel(lvl === selectedLevel ? 'ALL' : lvl)}
+                  onClick={() => handleSelectLevel(lvl === selectedLevel ? 'ALL' : lvl)}
                   className={`rounded-xl border p-2.5 text-left transition ${
                     selectedLevel === lvl
                       ? 'border-[#1B2A4A] bg-[#1B2A4A]/5 ring-1 ring-[#1B2A4A] dark:border-amber-500 dark:bg-amber-500/10 dark:ring-amber-500'
@@ -102,7 +134,7 @@ export function SyllabusView({ onOpenUnit }: SyllabusViewProps) {
               <button
                 key={lvl}
                 type="button"
-                onClick={() => setSelectedLevel(lvl)}
+                onClick={() => handleSelectLevel(lvl)}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                   selectedLevel === lvl
                     ? 'bg-[#1B2A4A] text-white dark:bg-amber-600'
@@ -139,16 +171,48 @@ export function SyllabusView({ onOpenUnit }: SyllabusViewProps) {
             </div>
           </div>
         </div>
+
+        {/* Thematic Category Pills */}
+        {availableCategories.length > 1 && (
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setSelectedCategory('ALL')}
+              className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
+                selectedCategory === 'ALL'
+                  ? 'bg-[#1B2A4A]/15 text-[#1B2A4A] font-semibold dark:bg-amber-500/20 dark:text-amber-300'
+                  : 'bg-[#FAF8F5] text-slate-500 hover:text-slate-800 dark:bg-[#0F141F] dark:text-slate-400 dark:hover:text-slate-200'
+              }`}
+            >
+              All Topics ({filteredUnits.length})
+            </button>
+            {availableCategories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setSelectedCategory(cat === selectedCategory ? 'ALL' : cat)}
+                className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
+                  selectedCategory === cat
+                    ? 'bg-[#1B2A4A]/15 text-[#1B2A4A] font-semibold dark:bg-amber-500/20 dark:text-amber-300'
+                    : 'bg-[#FAF8F5] text-slate-500 hover:text-slate-800 dark:bg-[#0F141F] dark:text-slate-400 dark:hover:text-slate-200'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
-      {/* Unit Cards Grid */}
-      {filteredUnits.length === 0 ? (
+      {/* Grouped Unit Cards */}
+      {groupedSections.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[#E6E1D6] bg-white p-10 text-center dark:border-[#283349] dark:bg-[#161D2C]">
           <p className="font-medium text-slate-700 dark:text-slate-300">No units match your current filters.</p>
           <button
             type="button"
             onClick={() => {
               setSelectedLevel('ALL');
+              setSelectedCategory('ALL');
               setStatusFilter('all');
               setQuery('');
             }}
@@ -158,15 +222,46 @@ export function SyllabusView({ onOpenUnit }: SyllabusViewProps) {
           </button>
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {filteredUnits.map((unit) => (
-            <UnitCard
-              key={unit.id}
-              unit={unit}
-              progress={progressMap[unit.id]}
-              onOpen={() => onOpenUnit(unit.id)}
-            />
-          ))}
+        <div className="space-y-8">
+          {groupedSections.map((group) => {
+            const doneInBlock = group.units.filter((u) => {
+              const prog = progressMap[u.id];
+              const total = getUnitTotalItems(u);
+              const checked = Object.values(prog?.evaluations ?? {}).filter((e) => e.status !== 'empty').length;
+              return total > 0 && checked === total;
+            }).length;
+
+            return (
+              <section key={group.key}>
+                <div className="mb-3 flex items-center justify-between border-b border-[#E6E1D6] pb-2 dark:border-[#283349]">
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      className={`rounded-md border px-2 py-0.5 text-[11px] font-bold ${LEVEL_METADATA[group.level].badgeClass}`}
+                    >
+                      {group.level}
+                    </span>
+                    <h3 className="font-serif text-base font-bold text-[#1B2A4A] sm:text-lg dark:text-white">
+                      {group.category}
+                    </h3>
+                  </div>
+                  <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                    {doneInBlock}/{group.units.length} completed
+                  </span>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  {group.units.map((unit) => (
+                    <UnitCard
+                      key={unit.id}
+                      unit={unit}
+                      progress={progressMap[unit.id]}
+                      onOpen={() => onOpenUnit(unit.id)}
+                    />
+                  ))}
+                </div>
+              </section>
+            );
+          })}
         </div>
       )}
     </div>
@@ -227,10 +322,7 @@ function UnitCard({
           )}
         </div>
 
-        <p className="mt-2.5 text-[11px] font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">
-          {unit.category}
-        </p>
-        <h3 className="mt-1 font-serif text-lg font-bold leading-snug text-[#1B2A4A] group-hover:underline dark:text-white">
+        <h3 className="mt-2.5 font-serif text-lg font-bold leading-snug text-[#1B2A4A] group-hover:underline dark:text-white">
           {unit.title}
         </h3>
         <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">

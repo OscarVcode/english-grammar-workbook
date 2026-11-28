@@ -1,7 +1,7 @@
 {
   "name": "english-grammar-workbook",
   "version": "1.0.0",
-  "description": "100% offline English Grammar & Use of English Workbook PWA from CEFR B1 to C2 (24 units, 384 interactive exercises).",
+  "description": "100% offline English Grammar & Use of English Workbook PWA from CEFR B1 to C2 (64 atomic units, 768 interactive exercises).",
   "license": "MIT",
   "author": "Óscar Vinaja (@OscarVcode)",
   "repository": {

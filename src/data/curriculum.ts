@@ -17,28 +17,28 @@ export const LEVEL_METADATA: Record<
 > = {
   B1: {
     label: 'B1 Intermediate',
-    subtitle: 'Core Tenses, Modals, Conditionals & Relative Clauses',
+    subtitle: 'Present & Past Time, Future, Modals, Conditionals & Core Clauses',
     badgeClass:
       'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800',
     barClass: 'bg-emerald-600 dark:bg-emerald-500',
   },
   B2: {
     label: 'B2 Upper-Intermediate',
-    subtitle: 'FCE Grammar, Past Modals, Causatives & Linkers',
+    subtitle: 'Aspect Contrasts, Hypotheticals, Past Modals, Causatives & Reporting',
     badgeClass:
       'bg-sky-50 text-sky-800 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800',
     barClass: 'bg-sky-600 dark:bg-sky-500',
   },
   C1: {
     label: 'C1 Advanced',
-    subtitle: 'CAE Inversion, Clefts, Participles & Subjunctive',
+    subtitle: 'Inversion, Clefts, Participles, Inverted Conditionals & Subjunctive',
     badgeClass:
       'bg-amber-50 text-amber-900 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800',
     barClass: 'bg-amber-600 dark:bg-amber-500',
   },
   C2: {
     label: 'C2 Proficiency',
-    subtitle: 'CPE Nuance, Ellipsis, Nominalisation & Multi-Shift Rewrites',
+    subtitle: 'Modal Nuance, Ellipsis, Nominalisation & High-Register Subordination',
     badgeClass:
       'bg-rose-50 text-rose-900 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800',
     barClass: 'bg-rose-600 dark:bg-rose-500',

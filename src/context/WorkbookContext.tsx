@@ -221,13 +221,12 @@ export function WorkbookProvider({
     return [...BUILT_IN_UNITS, ...extraUnits];
   }, [customPacks]);
 
-  const mistakes = useMemo(
-    () =>
-      Object.values(mistakesMap).sort(
-        (a, b) => new Date(b.lastMissedAt).getTime() - new Date(a.lastMissedAt).getTime()
-      ),
-    [mistakesMap]
-  );
+  const mistakes = useMemo(() => {
+    const validUnitIds = new Set(units.map((u) => u.id));
+    return Object.values(mistakesMap)
+      .filter((m) => validUnitIds.has(m.unitId))
+      .sort((a, b) => new Date(b.lastMissedAt).getTime() - new Date(a.lastMissedAt).getTime());
+  }, [mistakesMap, units]);
 
   const activeMistakes = useMemo(() => mistakes.filter((m) => !m.mastered), [mistakes]);
 

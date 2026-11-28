@@ -47,15 +47,18 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
-          'vendor-react': ['react', 'react-dom'],
-          'vendor-supabase': ['@supabase/supabase-js'],
-          curriculum: [
-            './src/data/units/b1.ts',
-            './src/data/units/b2.ts',
-            './src/data/units/c1.ts',
-            './src/data/units/c2.ts',
-          ],
+        manualChunks(id) {
+          if (id.includes('/node_modules/react/') || id.includes('/node_modules/react-dom/')) {
+            return 'vendor-react';
+          }
+          if (id.includes('/node_modules/@supabase/')) {
+            return 'vendor-supabase';
+          }
+          if (id.includes('/src/data/units/b1')) return 'curriculum-b1';
+          if (id.includes('/src/data/units/b2')) return 'curriculum-b2';
+          if (id.includes('/src/data/units/c1')) return 'curriculum-c1';
+          if (id.includes('/src/data/units/c2')) return 'curriculum-c2';
+          return undefined;
         },
       },
     },

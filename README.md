@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/OscarVcode/english-grammar-workbook/actions/workflows/ci.yml/badge.svg)](https://github.com/OscarVcode/english-grammar-workbook/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-1B2A4A.svg)](LICENSE)
-[![CEFR Levels](https://img.shields.io/badge/CEFR-B1%20%C2%B7%20B2%20%C2%B7%20C1%20%C2%B7%20C2-B45309.svg)](#complete-syllabus-24-units--384-exercises--cefr-b1c2)
+[![CEFR Levels](https://img.shields.io/badge/CEFR-B1%20%C2%B7%20B2%20%C2%B7%20C1%20%C2%B7%20C2-B45309.svg)](#complete-syllabus-64-atomic-units--768-exercises--cefr-b1c2)
 [![Web & Mobile PWA](https://img.shields.io/badge/Web%20%26%20Mobile-100%25%20Offline%20PWA-059669.svg)](#web--mobile-cross-platform-experience)
 [![Built with Google Gemini 4](https://img.shields.io/badge/Built%20with-Google%20Gemini%204%20(Antigravity)-4285F4.svg)](#license--ai-model-attribution)
 
@@ -14,9 +14,9 @@ An open-source, **100% local and offline-first Progressive Web App (PWA)** desig
 
 This project is a distraction-free English grammar workbook built for independent learners who want structured, rigorous practice without subscriptions, cloud accounts, ads, internet requirements, or external API keys.
 
-It blends two proven pedagogical formats:
-1. **Structured Grammar Study Sheets**: concise `Sections A–D`, side-by-side comparison tables, register notes, and highlighted *Watch out* pitfall callouts.
-2. **Progressive Workbook Drills**: 384 original exercises with instant validation, grammatical explanations, and direct links back to the exact rule.
+Following official **CEFR / English Grammar Profile** and **Spanish EOI (RD 1041/2017)** progression standards, each unit focuses on **one single grammatical concept** (~10–14 minutes per unit) instead of cramming multiple unrelated tenses together:
+1. **Structured Grammar Study Sheets**: concise `Sections A–C`, side-by-side comparison tables, register notes, and highlighted *Watch out* pitfall callouts.
+2. **Progressive Workbook Drills**: 768 original exercises across 64 single-focus units with instant validation, grammatical explanations, and direct links back to the exact rule.
 
 Out of the box, all progress, drafts, mistake tracking, and custom exercise packs run **100% locally** in your browser (`IndexedDB`) with **no login screen and no backend required**.
 
@@ -31,7 +31,7 @@ The interface adapts automatically between a **Two-Page Desktop Workbook** and a
 | **Layout** | **Two-Page Editorial Spread:** sticky *Grammar Study Sheet* on the left + *Exercises* sheet on the right. | **Sticky Top Segmented Switcher (`Study Sheet \| Exercises`)** showing live completion counts. |
 | **Quick Rule Lookup** | Side-by-side reading and instant section highlight via `→ See Section X`. | **Floating `Peek Rules` Button:** opens a smooth slide-up reference drawer (and jumps straight to `Section A/B/C` when tapping `→ See Section X`) without losing scroll position or typed answers. |
 | **Exam / Focus Mode** | **Exam Mode Toggle:** hides the theory sheet in 1 click so you can test yourself under exam-like conditions. | Focused single-column view tailored for fast thumb navigation. |
-| **Navigation** | Collapsible left sidebar with live **Overall Mastery `%`**, CEFR level filters, and active mistake badge. | **Thumb-friendly Bottom Navigation Bar** (`Syllabus`, `Practice`, `Mistakes`, `Install`) with `env(safe-area-inset-bottom)` support for full-screen standalone launch. |
+| **Navigation** | Collapsible left sidebar with live **Overall Mastery `%`**, CEFR level & topic filters, and active mistake badge. | **Thumb-friendly Bottom Navigation Bar** (`Syllabus`, `Practice`, `Mistakes`, `Install`) with `env(safe-area-inset-bottom)` support for full-screen standalone launch. |
 | **Typing & Keyboard** | Press `Enter` in any blank or transformation box to check immediately. | **Grammar-safe mobile inputs** (`autocorrect="off"`, `autocapitalize="off"`, `spellcheck="false"`) plus automatic curly-apostrophe normalization (`’` → `'`). |
 | **100% Offline Install** | 1-click desktop app installation via Chrome, Edge, Brave, or Safari (*Add to Dock*). | Local Wi-Fi installation (`npm run start:lan`) via *Add to Home Screen* (iOS) or *Install App* (Android). |
 
@@ -63,14 +63,14 @@ The interface adapts automatically between a **Two-Page Desktop Workbook** and a
 
 ---
 
-## Complete Syllabus (24 Units · 384 Exercises · CEFR B1–C2)
+## Complete Syllabus (64 Atomic Units · 768 Exercises · CEFR B1–C2)
 
-| CEFR Level | Units Covered |
+| CEFR Level | Units Covered (1 Single Focus per Unit) |
 | :--- | :--- |
-| **B1** *(Intermediate)* | **1.** Present Perfect Simple vs Continuous & Past Simple · **2.** Narrative Tenses & Past Habits (`used to` / `would`) · **3.** Future Forms in Context · **4.** Modals of Obligation, Prohibition & Advice · **5.** First & Second Conditionals (`unless`, `in case`, `provided`) · **6.** Defining/Non-Defining Relative Clauses & Core Passive |
-| **B2** *(Upper-Intermediate / FCE)* | **7.** Third & Mixed Conditionals + Wishes & Regrets · **8.** Past Modals of Deduction, Speculation & Criticism · **9.** Advanced Passive & Causative Constructions · **10.** Gerunds & Infinitives with Meaning Shifts · **11.** Reported Speech & Reporting Verb Structures · **12.** Contrast, Purpose & Result Linkers + Word Formation |
-| **C1** *(Advanced / CAE)* | **13.** Negative & Restrictive Inversion (`Never before`, `Hardly...when`, `Not until`) · **14.** Cleft Sentences & Fronting for Emphasis · **15.** Participle Clauses & Reduced Clauses · **16.** Formal & Inverted Conditionals (`Should you`, `Were they to`, `Had it not been for`) · **17.** Unreal Past, Mandative Subjunctive & Hedging · **18.** Complex Quantifiers, Determiners & Dependent Prepositions |
-| **C2** *(Proficiency / CPE)* | **19.** Subtle Modal & Aspectual Nuances (`may well`, `was to have done`, `will/would`) · **20.** Ellipsis, Substitution & Discourse Cohesion · **21.** Nominalisation & High-Register Restructuring (`by virtue of`, `on no account`) · **22.** C2 Multi-Shift Key Word Transformations · **23.** Pied-Piping & Advanced Subordinators (`whereby`, `insofar as`, `albeit`) · **24.** C2 Mastery Mixed Diagnostic |
+| **B1** *(22 Units · 264 Exercises)* | **Present & Past Time:** **1.** Present Simple vs Continuous · **2.** Past Simple · **3.** Past Continuous vs Past Simple · **4.** Past Habits with `used to` · **5.** Present Perfect (1): `ever/never/just/already/yet` & `been/gone` · **6.** Present Perfect (2): `for/since` vs Past Simple · **7.** Introduction to Present Perfect Continuous · **8.** Past Perfect Simple · **Future:** **9.** Plans & Arrangements (`going to` vs Present Continuous) · **10.** Predictions, Decisions & Timetables · **Modals, Conditionals & Passive:** **11.** Obligation, Prohibition & Advice · **12.** Ability, Permission & Present Possibility · **13.** Zero & First Conditionals (`if`/`unless`) · **14.** Second Conditional · **15.** Core Passive Voice · **Nouns, Adjectives & Clauses:** **16.** Comparatives, Superlatives & `(not) as...as` · **17.** `so`, `such`, `too` & `enough` · **18.** Quantifiers & Articles · **19.** Defining Relative Clauses · **20.** Core Verb Patterns (`-ing` vs `to`) · **21.** Indirect Questions & Question Tags · **22.** Basic Reported Speech |
+| **B2** *(16 Units · 192 Exercises)* | **Aspect & Future:** **23.** Present Perfect Simple vs Continuous (Result vs Duration) · **24.** Narrative Tenses Combined · **25.** `used to`, `would` & `be/get used to + -ing` · **26.** Future Continuous & Future Perfect · **Hypotheticals & Past Modals:** **27.** Third Conditional · **28.** Mixed Conditionals & Condition Linkers · **29.** Wishes, Regrets & Preferences (`wish`, `would rather`, `high time`, `had better`) · **30.** Past Modals of Deduction & Speculation · **31.** Past Criticism & Absence of Necessity (`should have` / `needn't have` vs `didn't need to`) · **Voice, Patterns & Discourse:** **32.** Advanced Passive & Impersonal Reporting · **33.** Causative Structures (`have/get sth done`) · **34.** Gerunds & Infinitives with Meaning Shifts · **35.** Reporting Verbs & Structures · **36.** Non-Defining & Prepositional Relative Clauses · **37.** Concession, Purpose & Result Clauses · **38.** Word Formation: Prefixes & Derivational Suffixes |
+| **C1** *(14 Units · 168 Exercises)* | **Inversion & Emphasis:** **39.** Negative Inversion (1): Frequency & Degree · **40.** Negative Inversion (2): Time & Correlatives · **41.** *It*-Cleft Sentences · **42.** *Wh*-Clefts & Emphatic Structures · **Reduced Clauses & Formal Conditionals:** **43.** Present & Past Participle Clauses · **44.** Perfect Participle Clauses & Subject Alignment · **45.** Inverted Conditionals (1): `Should` & `Were` · **46.** Inverted Conditionals (2): `Had it not been for` & `But for` · **Subjunctive, Stance & Collocation:** **47.** The Mandative Subjunctive · **48.** Unreal Past & `as if / as though` · **49.** Epistemic Modality & Academic Hedging · **50.** Complex Quantifiers & Determiners · **51.** Dependent Prepositions · **52.** Formal Discourse Connectors & Cohesion |
+| **C2** *(12 Units · 144 Exercises)* | **Modal Nuance & Rhetorical Syntax:** **53.** Modal Idioms (`may well`, `might as well`, `can't help but`) · **54.** Characteristic `will/would` & Future-in-the-Past · **55.** Rhetorical Fronting & `Such/So` Inversion · **Cohesion & Academic Register:** **56.** Verbal & Clausal Substitution (`do so`, `if so`) · **57.** Nominal & Verbal Ellipsis · **58.** Nominalisation & Dense Noun Phrases · **59.** High-Register Prepositional Phrases · **Complex Subordination & Synthesis:** **60.** Pied-Piping & Formal Relatives (`whereby`, `the extent to which`) · **61.** Concessive & Restrictive Subordinators (`albeit`, `notwithstanding`, `insofar as`) · **62.** Multi-Affix Morphology & Stem Shifts · **63.** Multi-Shift Sentence Restructuring · **64.** C2 Mastery Mixed Diagnostic |
 
 ---
 
@@ -109,13 +109,13 @@ npm run start:lan
 1. Note the local network URL printed in the terminal (for example, `http://192.168.1.XX:4173`).
 2. Open that URL on your phone while connected to the same Wi-Fi network.
 3. Tap **Share → Add to Home Screen** (iOS Safari) or **Install App** (Android Chrome).
-4. Open it from your home screen — all 24 units and assets are precached by the Workbox Service Worker for **100% offline study**.
+4. Open it from your home screen — all 64 units and assets are precached by the Workbox Service Worker for **100% offline study**.
 
 ### 6. Developer & Verification Commands
 ```bash
 npm run dev          # Start Vite development server with hot reload
 npm run dev:offline  # Start Vite dev server forcing 100% local offline mode (no login)
-npm run test         # Run full Vitest suite (evaluator, pack validator, cloud sync, login, and 384-item curriculum check)
+npm run test         # Run full Vitest suite (evaluator, pack validator, cloud sync, login, and 768-item curriculum check)
 npm run build        # Type-check and build production PWA bundle + Service Worker into /dist
 ```
 
@@ -133,8 +133,8 @@ If you deploy your own private instance on **Vercel** with **Supabase**:
 
 ## Legal, Content & Trademark Disclaimer
 
-- **Original Educational Content:** All application code, grammar explanations, tables, and all 384 workbook exercises were written as original educational material for this open-source project; no copyrighted textbook passages or official past examination papers are reproduced.
-- **CEFR Standard Attribution:** Proficiency levels (`B1`, `B2`, `C1`, `C2`) align with the *Common European Framework of Reference for Languages (CEFR)* developed by the Council of Europe.
+- **Original Educational Content:** All application code, grammar explanations, tables, and all 768 workbook exercises were written as original educational material for this open-source project; no copyrighted textbook passages or official past examination papers are reproduced.
+- **CEFR & EOI Alignment:** Proficiency levels (`B1`, `B2`, `C1`, `C2`) align with the *Common European Framework of Reference for Languages (CEFR)* developed by the Council of Europe and Spain's *Escuela Oficial de Idiomas (EOI)* curriculum framework (*RD 1041/2017*).
 - **Non-Affiliation & Trademarks:** This is an independent open-source project and is **not** affiliated with, endorsed by, sponsored by, or approved by Cambridge University Press & Assessment or the Council of Europe. Any examination or reference names mentioned to describe target proficiency levels (such as *B2 First / FCE*, *C1 Advanced / CAE*, *C2 Proficiency / CPE*, or *Grammar in Use*) are registered trademarks of their respective owners.
 
 ---

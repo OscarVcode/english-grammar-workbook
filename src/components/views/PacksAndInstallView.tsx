@@ -131,7 +131,7 @@ export function PacksAndInstallView() {
               Install Locally (Web & Mobile Offline PWA)
             </h2>
             <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-              All 24 units, grading rules, and your IndexedDB progress are cached offline with zero cloud dependencies.
+              All 64 atomic units, grading rules, and your IndexedDB progress are cached offline with zero cloud dependencies.
             </p>
           </div>
           {installPrompt && (
@@ -309,7 +309,7 @@ export function PacksAndInstallView() {
           Independent Open-Source Educational Project
         </p>
         <p className="mt-1">
-          Released under the MIT License. All 24 grammar study sheets and 384 exercises are original content.
+          Released under the MIT License. All 64 grammar study sheets and 768 exercises are original content.
           CEFR levels (B1–C2) reference the Common European Framework of Reference for Languages developed by
           the Council of Europe. This project is not affiliated with, endorsed by, or sponsored by Cambridge
           University Press &amp; Assessment or the Council of Europe; any exam names (such as B2 First / FCE,
