@@ -58,6 +58,15 @@ export default defineConfig({
           if (id.includes('/src/data/units/b2')) return 'curriculum-b2';
           if (id.includes('/src/data/units/c1')) return 'curriculum-c1';
           if (id.includes('/src/data/units/c2')) return 'curriculum-c2';
+          if (id.includes('/src/data/exams/') && id.includes('b1')) return 'exams-b1';
+          if (id.includes('/src/data/exams/') && id.includes('b2')) return 'exams-b2';
+          if (id.includes('/src/data/exams/') && id.includes('c1')) return 'exams-c1';
+          if (id.includes('/src/data/exams/') && id.includes('c2')) return 'exams-c2';
+          if (id.includes('/src/data/vocabulary/b1')) return 'vocabulary-b1';
+          if (id.includes('/src/data/vocabulary/b2')) return 'vocabulary-b2';
+          if (id.includes('/src/data/vocabulary/c1')) return 'vocabulary-c1';
+          if (id.includes('/src/data/vocabulary/c2')) return 'vocabulary-c2';
+          if (id.includes('/src/data/irregularVerbs')) return 'irregular-verbs';
           return undefined;
         },
       },

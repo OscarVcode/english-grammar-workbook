@@ -5,7 +5,7 @@ import type { WorkbookBackupData } from '../../types/workbook';
 describe('mergeWorkbookStates', () => {
   it('keeps newer unit progress while preserving the highest bestScore', () => {
     const local: WorkbookBackupData = {
-      schemaVersion: 1,
+      schemaVersion: 2,
       exportedAt: '2026-11-26T10:00:00Z',
       progress: [
         {
@@ -33,6 +33,29 @@ describe('mergeWorkbookStates', () => {
       ],
       packs: [],
       settings: { theme: 'light', examMode: false },
+      exams: [
+        {
+          examId: 'block-b1-present-past',
+          kind: 'block',
+          level: 'B1',
+          objectiveDrafts: { 'blk-b1-1': 'went' },
+          objectiveEvaluations: {},
+          writtenDrafts: {},
+          writtenAutoEvals: {},
+          writtenRubrics: {},
+          submitted: true,
+          overallPercent: 84,
+          bestPercent: 84,
+          passed: true,
+          updatedAt: '2026-11-26T10:00:00Z',
+        },
+      ],
+      lexical: {
+        masteredVerbIds: ['iv-arise'],
+        masteredVocabIds: ['voc-b1-01'],
+        reviewVocabIds: ['voc-b1-02'],
+        updatedAt: '2026-11-26T10:00:00Z',
+      },
     };
 
     const remote: Partial<WorkbookBackupData> = {
@@ -64,6 +87,29 @@ describe('mergeWorkbookStates', () => {
           units: [],
         },
       ],
+      exams: [
+        {
+          examId: 'block-b1-present-past',
+          kind: 'block',
+          level: 'B1',
+          objectiveDrafts: { 'blk-b1-1': 'have gone' },
+          objectiveEvaluations: {},
+          writtenDrafts: {},
+          writtenAutoEvals: {},
+          writtenRubrics: {},
+          submitted: false,
+          overallPercent: 0,
+          bestPercent: 70,
+          passed: false,
+          updatedAt: '2026-11-26T12:00:00Z',
+        },
+      ],
+      lexical: {
+        masteredVerbIds: ['iv-bear'],
+        masteredVocabIds: ['voc-b1-02'],
+        reviewVocabIds: ['voc-b2-01'],
+        updatedAt: '2026-11-26T12:00:00Z',
+      },
     };
 
     const merged = mergeWorkbookStates(local, remote);
@@ -73,5 +119,14 @@ describe('mergeWorkbookStates', () => {
     expect(c1.bestScore).toBe(14);
     expect(merged.mistakes[0].mastered).toBe(true);
     expect(merged.packs).toHaveLength(1);
+
+    const ex = merged.exams?.find((e) => e.examId === 'block-b1-present-past')!;
+    expect(ex.bestPercent).toBe(84);
+    expect(ex.passed).toBe(true);
+    expect(ex.objectiveDrafts['blk-b1-1']).toBe('have gone');
+
+    expect(merged.lexical?.masteredVerbIds).toEqual(['iv-arise', 'iv-bear']);
+    expect(merged.lexical?.masteredVocabIds).toEqual(['voc-b1-01', 'voc-b1-02']);
+    expect(merged.lexical?.reviewVocabIds).toEqual(['voc-b2-01']);
   });
 });

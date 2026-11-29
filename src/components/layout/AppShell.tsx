@@ -1,16 +1,21 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
+  BookMarked,
   BookOpen,
   CheckCircle2,
   ClipboardList,
   Cloud,
   Download,
+  GraduationCap,
+  Languages,
   LogOut,
   Moon,
+  MoreHorizontal,
   RefreshCw,
   RotateCcw,
   Sun,
   WifiOff,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { type ActiveTab, useWorkbook } from '../../context/WorkbookContext';
@@ -18,22 +23,33 @@ import { type ActiveTab, useWorkbook } from '../../context/WorkbookContext';
 interface AppShellProps {
   activeTab: ActiveTab;
   onSelectTab: (tab: ActiveTab) => void;
-  onExitUnit: () => void;
-  isInsideUnit: boolean;
+  onExitFocusView: () => void;
+  isInsideFocusView: boolean;
   isOnline: boolean;
   children: React.ReactNode;
+}
+
+interface NavItem {
+  id: ActiveTab;
+  label: string;
+  shortLabel: string;
+  icon: React.ComponentType<{ className?: string }>;
+  badge?: number;
+  group: 'course' | 'reference' | 'tools';
 }
 
 export function AppShell({
   activeTab,
   onSelectTab,
-  onExitUnit,
-  isInsideUnit,
+  onExitFocusView,
+  isInsideFocusView,
   isOnline,
   children,
 }: AppShellProps) {
-  const { activeMistakes, settings, toggleTheme, units, progressMap, syncStatus } = useWorkbook();
+  const { activeMistakes, settings, toggleTheme, units, progressMap, syncStatus, examAttemptsMap } =
+    useWorkbook();
   const { user, signOut } = useAuth();
+  const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
 
   const overallStats = React.useMemo(() => {
     let checked = 0;
@@ -51,27 +67,38 @@ export function AppShell({
     return { checked, total, pct: total > 0 ? Math.round((checked / total) * 100) : 0 };
   }, [units, progressMap]);
 
-  const navItems: {
-    id: ActiveTab;
-    label: string;
-    shortLabel: string;
-    icon: React.ComponentType<{ className?: string }>;
-    badge?: number;
-  }[] = [
-    { id: 'syllabus', label: 'Workbook Syllabus', shortLabel: 'Syllabus', icon: BookOpen },
-    { id: 'quick', label: 'Quick Worksheet', shortLabel: 'Practice', icon: ClipboardList },
+  const passedExamsCount = React.useMemo(
+    () => Object.values(examAttemptsMap).filter((e) => e.passed).length,
+    [examAttemptsMap]
+  );
+
+  const navItems: NavItem[] = [
+    { id: 'syllabus', label: 'Workbook Syllabus', shortLabel: 'Syllabus', icon: BookOpen, group: 'course' },
+    {
+      id: 'exams',
+      label: 'Exams & Mock Tests',
+      shortLabel: 'Exams',
+      icon: GraduationCap,
+      badge: passedExamsCount > 0 ? passedExamsCount : undefined,
+      group: 'course',
+    },
+    { id: 'verbs', label: 'Irregular Verbs', shortLabel: 'Verbs', icon: Languages, group: 'reference' },
+    { id: 'vocabulary', label: 'Level Vocabulary', shortLabel: 'Vocab', icon: BookMarked, group: 'reference' },
+    { id: 'quick', label: 'Quick Worksheet', shortLabel: 'Practice', icon: ClipboardList, group: 'tools' },
     {
       id: 'mistakes',
       label: 'Mistake Notebook',
       shortLabel: 'Mistakes',
       icon: RotateCcw,
       badge: activeMistakes.length > 0 ? activeMistakes.length : undefined,
+      group: 'tools',
     },
-    { id: 'packs', label: 'Packs & Local Install', shortLabel: 'Install', icon: Download },
+    { id: 'packs', label: 'Packs & Local Install', shortLabel: 'Install', icon: Download, group: 'tools' },
   ];
 
   const handleNavClick = (tab: ActiveTab) => {
-    onExitUnit();
+    setMobileMoreOpen(false);
+    onExitFocusView();
     onSelectTab(tab);
   };
 
@@ -116,6 +143,16 @@ export function AppShell({
     );
   };
 
+  const navSections: { key: NavItem['group']; heading: string }[] = [
+    { key: 'course', heading: 'Course & Assessment' },
+    { key: 'reference', heading: 'Reference & Lexis' },
+    { key: 'tools', heading: 'Practice & Tools' },
+  ];
+
+  const primaryMobileTabs: ActiveTab[] = ['syllabus', 'exams', 'vocabulary', 'mistakes'];
+  const secondaryMobileTabs: ActiveTab[] = ['verbs', 'quick', 'packs'];
+  const isMoreActive = !isInsideFocusView && secondaryMobileTabs.includes(activeTab);
+
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-[#1E2430] transition-colors dark:bg-[#0F141F] dark:text-[#E8ECF4]">
       <div className="flex min-h-screen flex-col lg:flex-row">
@@ -153,39 +190,52 @@ export function AppShell({
             </div>
           </div>
 
-          <nav className="flex-1 space-y-1.5 px-4 py-4">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = !isInsideUnit && activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleNavClick(item.id)}
-                  className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-medium transition ${
-                    isActive
-                      ? 'bg-[#1B2A4A] text-white shadow-sm dark:bg-amber-600 dark:text-white'
-                      : 'text-slate-700 hover:bg-[#FAF8F5] dark:text-slate-300 dark:hover:bg-[#1C2538]'
-                  }`}
-                >
-                  <span className="flex items-center gap-3">
-                    <Icon className="h-4 w-4 shrink-0" />
-                    {item.label}
-                  </span>
-                  {item.badge !== undefined && (
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-xs font-bold ${
-                        isActive
-                          ? 'bg-white/20 text-white'
-                          : 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
-                      }`}
-                    >
-                      {item.badge}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
+          <nav className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
+            {navSections.map((section) => (
+              <div key={section.key}>
+                <p className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                  {section.heading}
+                </p>
+                <div className="space-y-1">
+                  {navItems
+                    .filter((item) => item.group === section.key)
+                    .map((item) => {
+                      const Icon = item.icon;
+                      const isActive = !isInsideFocusView && activeTab === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => handleNavClick(item.id)}
+                          className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-medium transition ${
+                            isActive
+                              ? 'bg-[#1B2A4A] text-white shadow-sm dark:bg-amber-600 dark:text-white'
+                              : 'text-slate-700 hover:bg-[#FAF8F5] dark:text-slate-300 dark:hover:bg-[#1C2538]'
+                          }`}
+                        >
+                          <span className="flex items-center gap-3">
+                            <Icon className="h-4 w-4 shrink-0" />
+                            {item.label}
+                          </span>
+                          {item.badge !== undefined && (
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-xs font-bold ${
+                                isActive
+                                  ? 'bg-white/20 text-white'
+                                  : item.id === 'exams'
+                                    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+                                    : 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
+                              }`}
+                            >
+                              {item.badge}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                </div>
+              </div>
+            ))}
           </nav>
 
           <div className="space-y-2.5 border-t border-[#E6E1D6] p-4 dark:border-[#283349]">
@@ -227,8 +277,8 @@ export function AppShell({
           </div>
         </aside>
 
-        {/* Mobile Top Bar (hidden inside unit) */}
-        {!isInsideUnit && (
+        {/* Mobile Top Bar (hidden inside focus view) */}
+        {!isInsideFocusView && (
           <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#E6E1D6] bg-white/95 px-4 py-3 backdrop-blur lg:hidden dark:border-[#283349] dark:bg-[#131A28]/95">
             <div className="flex items-center gap-2.5">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1B2A4A] text-white dark:bg-amber-600">
@@ -275,35 +325,99 @@ export function AppShell({
         {/* Main Content */}
         <main className="flex-1 pb-24 lg:pb-8">{children}</main>
 
-        {/* Mobile Bottom Navigation */}
-        <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E6E1D6] bg-white/95 backdrop-blur pb-[env(safe-area-inset-bottom)] lg:hidden dark:border-[#283349] dark:bg-[#131A28]/95">
-          <div className="grid grid-cols-4">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = !isInsideUnit && activeTab === item.id;
-              return (
+        {/* Mobile "More" Drawer */}
+        {mobileMoreOpen && !isInsideFocusView && (
+          <div className="fixed inset-0 z-50 flex flex-col justify-end bg-black/40 lg:hidden">
+            <div className="rounded-t-2xl border-t border-[#E6E1D6] bg-white p-4 pb-8 shadow-xl dark:border-[#283349] dark:bg-[#131A28]">
+              <div className="mb-3 flex items-center justify-between">
+                <span className="font-serif text-sm font-bold text-[#1B2A4A] dark:text-white">
+                  Reference & Tools
+                </span>
                 <button
-                  key={item.id}
                   type="button"
-                  onClick={() => handleNavClick(item.id)}
-                  className={`relative flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-medium transition ${
-                    isActive
-                      ? 'text-[#1B2A4A] dark:text-amber-400'
-                      : 'text-slate-500 dark:text-slate-400'
-                  }`}
+                  aria-label="Close menu"
+                  onClick={() => setMobileMoreOpen(false)}
+                  className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-[#1C2538]"
                 >
-                  <Icon className="h-5 w-5" />
-                  <span>{item.shortLabel}</span>
-                  {item.badge !== undefined && (
-                    <span className="absolute right-4 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white">
-                      {item.badge}
-                    </span>
-                  )}
+                  <X className="h-4 w-4" />
                 </button>
-              );
-            })}
+              </div>
+              <div className="space-y-1.5">
+                {navItems
+                  .filter((item) => secondaryMobileTabs.includes(item.id))
+                  .map((item) => {
+                    const Icon = item.icon;
+                    const isActive = activeTab === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => handleNavClick(item.id)}
+                        className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium ${
+                          isActive
+                            ? 'bg-[#1B2A4A] text-white dark:bg-amber-600'
+                            : 'bg-[#FAF8F5] text-slate-800 dark:bg-[#0F141F] dark:text-slate-200'
+                        }`}
+                      >
+                        <Icon className="h-4 w-4 shrink-0" />
+                        {item.label}
+                      </button>
+                    );
+                  })}
+              </div>
+            </div>
           </div>
-        </nav>
+        )}
+
+        {/* Mobile Bottom Navigation */}
+        {!isInsideFocusView && (
+          <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E6E1D6] bg-white/95 backdrop-blur pb-[env(safe-area-inset-bottom)] lg:hidden dark:border-[#283349] dark:bg-[#131A28]/95">
+            <div className="grid grid-cols-5">
+              {navItems
+                .filter((item) => primaryMobileTabs.includes(item.id))
+                .map((item) => {
+                  const Icon = item.icon;
+                  const isActive = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleNavClick(item.id)}
+                      className={`relative flex flex-col items-center justify-center gap-1 py-2.5 text-[10px] font-medium transition ${
+                        isActive
+                          ? 'text-[#1B2A4A] dark:text-amber-400'
+                          : 'text-slate-500 dark:text-slate-400'
+                      }`}
+                    >
+                      <Icon className="h-5 w-5" />
+                      <span>{item.shortLabel}</span>
+                      {item.badge !== undefined && (
+                        <span
+                          className={`absolute right-3 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-white ${
+                            item.id === 'exams' ? 'bg-emerald-600' : 'bg-rose-600'
+                          }`}
+                        >
+                          {item.badge}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              <button
+                type="button"
+                onClick={() => setMobileMoreOpen((o) => !o)}
+                className={`relative flex flex-col items-center justify-center gap-1 py-2.5 text-[10px] font-medium transition ${
+                  isMoreActive || mobileMoreOpen
+                    ? 'text-[#1B2A4A] dark:text-amber-400'
+                    : 'text-slate-500 dark:text-slate-400'
+                }`}
+              >
+                <MoreHorizontal className="h-5 w-5" />
+                <span>More</span>
+              </button>
+            </div>
+          </nav>
+        )}
       </div>
     </div>
   );

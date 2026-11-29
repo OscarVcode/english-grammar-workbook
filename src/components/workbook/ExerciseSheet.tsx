@@ -140,6 +140,9 @@ export function ExerciseItemRow({
   onChange,
   onCheck,
   onJumpToSection,
+  hideCheckButton = false,
+  disabled = false,
+  onOpenSourceUnit,
 }: {
   index: number;
   group: ExerciseGroup;
@@ -149,6 +152,9 @@ export function ExerciseItemRow({
   onChange: (val: string) => void;
   onCheck: (override?: string) => void;
   onJumpToSection?: (sectionId: string) => void;
+  hideCheckButton?: boolean;
+  disabled?: boolean;
+  onOpenSourceUnit?: (unitId: string) => void;
 }) {
   const inputRingClass =
     evaluation?.status === 'correct'
@@ -160,7 +166,7 @@ export function ExerciseItemRow({
           : 'border-slate-300 bg-[#FAF8F5] text-slate-900 focus:border-[#1B2A4A] dark:border-slate-600 dark:bg-[#0F141F] dark:text-slate-100 dark:focus:border-amber-400';
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
+    if (e.key === 'Enter' && !hideCheckButton && !disabled) {
       e.preventDefault();
       onCheck();
     }
@@ -177,6 +183,7 @@ export function ExerciseItemRow({
         <input
           type="text"
           value={value}
+          disabled={disabled}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="type answer..."
@@ -185,7 +192,7 @@ export function ExerciseItemRow({
           autoCapitalize="off"
           spellCheck={false}
           aria-label={`Question ${index} answer`}
-          className={`min-w-[140px] max-w-full flex-1 sm:flex-initial sm:w-52 rounded-md border-b-2 px-2.5 py-1 text-sm font-medium outline-none transition ${inputRingClass}`}
+          className={`min-w-[140px] max-w-full flex-1 sm:flex-initial sm:w-52 rounded-md border-b-2 px-2.5 py-1 text-sm font-medium outline-none transition disabled:opacity-80 ${inputRingClass}`}
         />
         {after && <span>{after}</span>}
         {item.hintWord && (
@@ -254,6 +261,7 @@ export function ExerciseItemRow({
                   <input
                     type="text"
                     value={value}
+                    disabled={disabled}
                     onChange={(e) => onChange(e.target.value)}
                     onKeyDown={handleKeyDown}
                     placeholder="transform using key word..."
@@ -262,7 +270,7 @@ export function ExerciseItemRow({
                     autoCapitalize="off"
                     spellCheck={false}
                     aria-label={`Question ${index} transformation`}
-                    className={`min-w-[200px] flex-1 rounded-md border-b-2 px-2.5 py-1 text-sm font-medium outline-none transition ${inputRingClass}`}
+                    className={`min-w-[200px] flex-1 rounded-md border-b-2 px-2.5 py-1 text-sm font-medium outline-none transition disabled:opacity-80 ${inputRingClass}`}
                   />
                   {item.contextEnding && <span>{item.contextEnding}</span>}
                 </div>
@@ -278,11 +286,12 @@ export function ExerciseItemRow({
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                 <button
                   type="button"
+                  disabled={disabled}
                   onClick={() => {
                     onChange('OK');
-                    onCheck('OK');
+                    if (!hideCheckButton) onCheck('OK');
                   }}
-                  className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition disabled:opacity-80 ${
                     value.trim().toUpperCase() === 'OK'
                       ? 'border-[#1B2A4A] bg-[#1B2A4A] text-white dark:border-amber-500 dark:bg-amber-600'
                       : 'border-[#E6E1D6] bg-white text-slate-700 hover:bg-slate-50 dark:border-[#283349] dark:bg-[#1A2234] dark:text-slate-200'
@@ -294,6 +303,7 @@ export function ExerciseItemRow({
                 <input
                   type="text"
                   value={value}
+                  disabled={disabled}
                   onChange={(e) => onChange(e.target.value)}
                   onKeyDown={handleKeyDown}
                   placeholder="Or write the corrected phrase / sentence..."
@@ -302,7 +312,7 @@ export function ExerciseItemRow({
                   autoCapitalize="off"
                   spellCheck={false}
                   aria-label={`Question ${index} correction`}
-                  className={`flex-1 rounded-md border-b-2 px-3 py-1.5 text-sm outline-none transition ${inputRingClass}`}
+                  className={`flex-1 rounded-md border-b-2 px-3 py-1.5 text-sm outline-none transition disabled:opacity-80 ${inputRingClass}`}
                 />
               </div>
             </div>
@@ -321,11 +331,12 @@ export function ExerciseItemRow({
                     <button
                       key={opt}
                       type="button"
+                      disabled={disabled}
                       onClick={() => {
                         onChange(opt);
-                        onCheck(opt);
+                        if (!hideCheckButton) onCheck(opt);
                       }}
-                      className={`flex items-center gap-2.5 rounded-xl border px-3 py-2 text-left text-xs font-medium transition ${
+                      className={`flex items-center gap-2.5 rounded-xl border px-3 py-2 text-left text-xs font-medium transition disabled:opacity-80 ${
                         selected
                           ? 'border-[#1B2A4A] bg-[#1B2A4A]/10 text-[#1B2A4A] dark:border-amber-500 dark:bg-amber-500/15 dark:text-amber-200'
                           : 'border-[#E6E1D6] bg-[#FAF8F5] text-slate-700 hover:border-slate-300 dark:border-[#283349] dark:bg-[#0F141F] dark:text-slate-200'
@@ -349,18 +360,19 @@ export function ExerciseItemRow({
           )}
 
           {/* Action + Feedback Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            {group.type !== 'multiple_choice' && (
+          {!hideCheckButton && group.type !== 'multiple_choice' && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <button
                 type="button"
+                disabled={disabled}
                 onClick={() => onCheck()}
                 className="inline-flex items-center gap-1 rounded-lg border border-[#E6E1D6] bg-white px-2.5 py-1 text-xs font-semibold text-[#1B2A4A] transition hover:bg-[#FAF8F5] dark:border-[#283349] dark:bg-[#1A2234] dark:text-amber-300 dark:hover:bg-[#232D44]"
               >
                 <Check className="h-3.5 w-3.5" />
                 Check
               </button>
-            )}
-          </div>
+            </div>
+          )}
 
           {evaluation && evaluation.status !== 'empty' && (
             <div
@@ -400,6 +412,17 @@ export function ExerciseItemRow({
                   >
                     <BookOpen className="h-3 w-3" />
                     See Section {item.studySectionRef}
+                  </button>
+                )}
+
+                {item.sourceUnitId && onOpenSourceUnit && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenSourceUnit(item.sourceUnitId!)}
+                    className="inline-flex items-center gap-1 rounded-md bg-white/80 px-2 py-0.5 text-[11px] font-semibold text-[#1B2A4A] underline-offset-2 hover:underline dark:bg-[#0F141F]/60 dark:text-amber-300"
+                  >
+                    <BookOpen className="h-3 w-3" />
+                    Review Unit
                   </button>
                 )}
               </div>

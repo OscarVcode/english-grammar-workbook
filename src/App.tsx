@@ -1,18 +1,24 @@
 import { useEffect, useState } from 'react';
 import { LoginScreen } from './components/auth/LoginScreen';
+import { ExamWorkspace } from './components/exams/ExamWorkspace';
 import { AppShell } from './components/layout/AppShell';
+import { ExamsHubView } from './components/views/ExamsHubView';
+import { IrregularVerbsView } from './components/views/IrregularVerbsView';
 import { MistakeNotebookView } from './components/views/MistakeNotebookView';
 import { PacksAndInstallView } from './components/views/PacksAndInstallView';
 import { QuickPracticeView } from './components/views/QuickPracticeView';
 import { SyllabusView } from './components/views/SyllabusView';
+import { VocabularyView } from './components/views/VocabularyView';
 import { UnitWorkspace } from './components/workbook/UnitWorkspace';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { type ActiveTab, useWorkbook, WorkbookProvider } from './context/WorkbookContext';
+import { findExamById } from './data/exams';
 
 function WorkbookRouter() {
   const { units, isLoaded } = useWorkbook();
   const [activeTab, setActiveTab] = useState<ActiveTab>('syllabus');
   const [activeUnitId, setActiveUnitId] = useState<string | null>(null);
+  const [activeExamId, setActiveExamId] = useState<string | null>(null);
   const [isOnline, setIsOnline] = useState<boolean>(
     typeof navigator !== 'undefined' ? navigator.onLine : true
   );
@@ -29,6 +35,22 @@ function WorkbookRouter() {
   }, []);
 
   const openUnit = units.find((u) => u.id === activeUnitId) ?? null;
+  const openExam = activeExamId ? findExamById(activeExamId) ?? null : null;
+
+  const handleOpenUnit = (unitId: string) => {
+    setActiveExamId(null);
+    setActiveUnitId(unitId);
+  };
+
+  const handleOpenExam = (examId: string) => {
+    setActiveUnitId(null);
+    setActiveExamId(examId);
+  };
+
+  const handleExitFocusView = () => {
+    setActiveUnitId(null);
+    setActiveExamId(null);
+  };
 
   if (!isLoaded) {
     return (
@@ -42,18 +64,30 @@ function WorkbookRouter() {
     <AppShell
       activeTab={activeTab}
       onSelectTab={setActiveTab}
-      onExitUnit={() => setActiveUnitId(null)}
-      isInsideUnit={Boolean(openUnit)}
+      onExitFocusView={handleExitFocusView}
+      isInsideFocusView={Boolean(openUnit || openExam)}
       isOnline={isOnline}
     >
       {openUnit ? (
         <UnitWorkspace unit={openUnit} onBack={() => setActiveUnitId(null)} />
+      ) : openExam ? (
+        <ExamWorkspace
+          exam={openExam}
+          onBack={() => setActiveExamId(null)}
+          onOpenUnit={handleOpenUnit}
+        />
       ) : activeTab === 'syllabus' ? (
-        <SyllabusView onOpenUnit={setActiveUnitId} />
+        <SyllabusView onOpenUnit={handleOpenUnit} onOpenExam={handleOpenExam} />
+      ) : activeTab === 'exams' ? (
+        <ExamsHubView onOpenExam={handleOpenExam} />
+      ) : activeTab === 'verbs' ? (
+        <IrregularVerbsView />
+      ) : activeTab === 'vocabulary' ? (
+        <VocabularyView />
       ) : activeTab === 'quick' ? (
-        <QuickPracticeView onOpenUnit={setActiveUnitId} />
+        <QuickPracticeView onOpenUnit={handleOpenUnit} />
       ) : activeTab === 'mistakes' ? (
-        <MistakeNotebookView onOpenUnit={setActiveUnitId} />
+        <MistakeNotebookView onOpenUnit={handleOpenUnit} />
       ) : (
         <PacksAndInstallView />
       )}

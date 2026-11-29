@@ -22,6 +22,8 @@ create table if not exists public.user_workbook_state (
   mistakes jsonb not null default '[]'::jsonb,
   packs jsonb not null default '[]'::jsonb,
   settings jsonb not null default '{"theme":"light","examMode":false}'::jsonb,
+  exams jsonb not null default '[]'::jsonb,
+  lexical jsonb not null default '{"masteredVerbIds":[],"masteredVocabIds":[],"reviewVocabIds":[],"updatedAt":""}'::jsonb,
   updated_at timestamptz not null default now()
 );
 

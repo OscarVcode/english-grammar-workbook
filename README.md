@@ -17,6 +17,8 @@ This project is a distraction-free English grammar workbook built for independen
 Following official **CEFR / English Grammar Profile** and **Spanish EOI (RD 1041/2017)** progression standards, each unit focuses on **one single grammatical concept** (~10–14 minutes per unit) instead of cramming multiple unrelated tenses together:
 1. **Structured Grammar Study Sheets**: concise `Sections A–C`, side-by-side comparison tables, register notes, and highlighted *Watch out* pitfall callouts.
 2. **Progressive Workbook Drills**: 768 original exercises across 64 single-focus units with instant validation, grammatical explanations, and direct links back to the exact rule.
+3. **13 Block Consolidation Exams & 4 Full CEFR Level Mock Exams (B1–C2)**: cumulative end-of-block diagnostics plus full written mock exams (Reading Comprehension, Use of English, Written Mediation, and Writing) evaluated **100% locally offline at zero cost** with a 4-band rubric and annotated model answers.
+4. **Irregular Verbs & Level Vocabulary (B1–C2)**: 145 irregular verbs organized by morphological family (`AAA`, `ABB`, `ABA`, `ABC`) with hide-column recall + 10-verb drills, alongside 240 curated CEFR vocabulary entries, collocations, word families, and contextual cloze quizzes.
 
 Out of the box, all progress, drafts, mistake tracking, and custom exercise packs run **100% locally** in your browser (`IndexedDB`) with **no login screen and no backend required**.
 
@@ -31,7 +33,7 @@ The interface adapts automatically between a **Two-Page Desktop Workbook** and a
 | **Layout** | **Two-Page Editorial Spread:** sticky *Grammar Study Sheet* on the left + *Exercises* sheet on the right. | **Sticky Top Segmented Switcher (`Study Sheet \| Exercises`)** showing live completion counts. |
 | **Quick Rule Lookup** | Side-by-side reading and instant section highlight via `→ See Section X`. | **Floating `Peek Rules` Button:** opens a smooth slide-up reference drawer (and jumps straight to `Section A/B/C` when tapping `→ See Section X`) without losing scroll position or typed answers. |
 | **Exam / Focus Mode** | **Exam Mode Toggle:** hides the theory sheet in 1 click so you can test yourself under exam-like conditions. | Focused single-column view tailored for fast thumb navigation. |
-| **Navigation** | Collapsible left sidebar with live **Overall Mastery `%`**, CEFR level & topic filters, and active mistake badge. | **Thumb-friendly Bottom Navigation Bar** (`Syllabus`, `Practice`, `Mistakes`, `Install`) with `env(safe-area-inset-bottom)` support for full-screen standalone launch. |
+| **Navigation** | Grouped left sidebar (*Course & Assessment*, *Reference & Lexis*, *Practice & Tools*), collapsible syllabus accordions (`Expand all / Collapse all`), and active badges. | **Thumb-friendly Bottom Navigation Bar** (`Syllabus`, `Exams`, `Vocab`, `Mistakes`, plus a `More` drawer for `Irregular Verbs`, `Quick Practice`, and `Install`) with `env(safe-area-inset-bottom)` support. |
 | **Typing & Keyboard** | Press `Enter` in any blank or transformation box to check immediately. | **Grammar-safe mobile inputs** (`autocorrect="off"`, `autocapitalize="off"`, `spellcheck="false"`) plus automatic curly-apostrophe normalization (`’` → `'`). |
 | **100% Offline Install** | 1-click desktop app installation via Chrome, Edge, Brave, or Safari (*Add to Dock*). | Local Wi-Fi installation (`npm run start:lan`) via *Add to Home Screen* (iOS) or *Install App* (Android). |
 
@@ -53,7 +55,19 @@ The interface adapts automatically between a **Two-Page Desktop Workbook** and a
 - Expands contractions and full forms automatically (`hadn't / had not`), supports optional words, and handles punctuation/whitespace cleanly.
 - Every checked answer displays accepted solution(s), a concise grammatical explanation, and a clickable **`See Section A/B/C`** link that scrolls to and highlights the exact rule.
 
-### 3. Local Persistence, Pencil Erase & Spaced Review Tools
+### 3. Block Consolidation Exams & Full CEFR Level Mock Exams (`B1–C2`)
+- **13 Block Consolidation Exams:** Embedded at the end of every collapsible thematic block (starting with the 24-question cumulative test across the 8 `B1 · Present & Past Time` units) with unit-by-unit diagnostic breakdowns linking straight back to any unit needing review.
+- **4 Full Written Level Mock Exams (`B1`, `B2`, `C1`, `C2` — excluding Listening):**
+  - **Paper 1 — Reading Comprehension (25%):** Multi-paragraph passages with inference/detail questions and gapped-paragraph extraction tasks.
+  - **Paper 2 — Use of English (25%):** Contextual multiple-choice cloze, open cloze, word formation, and key word transformations.
+  - **Paper 3 — Written Mediation (20%):** Structured source material cards summarised concisely into a reader-adapted message.
+  - **Paper 4 — Writing Coproduction & Production (30%):** Guided letter/email/proposal + article/report/essay with live word counters, **100% local offline smart evaluator** (checkpoints, paragraph structure, connector & level-grammar scanner), interactive 4-band rubric, and annotated high-scoring model answers.
+
+### 4. Irregular Verbs & Level Vocabulary (`B1–C2`)
+- **Irregular Verbs Reference & Drill:** 145 verbs filtered by CEFR level (`B1–C2`) and vowel pattern (`AAA`, `ABB`, `ABA`, `ABC`), toggleable `Hide V2 / Hide V3` study columns, UK/US variants, common pitfall notes (`lie` vs `lay`, `rise` vs `raise`, `hang/hung` vs `hanged`), and a 10-verb principal-parts drill.
+- **Level Vocabulary Explorer & Contextual Quiz:** 240 curated CEFR vocabulary items (`60` per level) covering topic lexis, phrasal verbs, collocations/idioms, and word families, paired with an interactive fill-in-the-blank quiz and mastery queue.
+
+### 5. Local Persistence, Pencil Erase & Spaced Review Tools
 - **Live Draft Autosave (`IndexedDB`):** Every keystroke saves locally right away (with automatic `localStorage` fallback), so switching tabs or closing the app never loses half-finished work.
 - **Pencil Erase (`Erase` / `Erase Whole Unit`):** Wipe answers on a single exercise group or an entire unit to re-practice from scratch while preserving your historical best score.
 - **Mistake Notebook (Spaced Mastery Queue):** Automatically captures every missed answer, shows your previous wrong attempt and miss count, and graduates items to **Mastered** once you answer them correctly **twice in a row**.
@@ -115,7 +129,7 @@ npm run start:lan
 ```bash
 npm run dev          # Start Vite development server with hot reload
 npm run dev:offline  # Start Vite dev server forcing 100% local offline mode (no login)
-npm run test         # Run full Vitest suite (evaluator, pack validator, cloud sync, login, and 768-item curriculum check)
+npm run test         # Run full Vitest suite (evaluators, pack validator, cloud sync, login, 64-unit curriculum, 17 exams, and 385 lexical entries)
 npm run build        # Type-check and build production PWA bundle + Service Worker into /dist
 ```
 

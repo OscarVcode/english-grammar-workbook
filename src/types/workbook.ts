@@ -58,6 +58,8 @@ export interface ExerciseItem {
   caseSensitive?: boolean;
   explanation: string;
   studySectionRef?: string;
+  /** Block Exams: links an exam item back to a specific syllabus unit for diagnostics */
+  sourceUnitId?: string;
 }
 
 export interface ExerciseGroup {
@@ -127,6 +129,178 @@ export interface AppSettings {
   theme: 'light' | 'dark';
   examMode: boolean;
   lastActiveUnitId?: string;
+  collapsedSections?: string[];
+}
+
+export type IrregularVerbPattern = 'AAA' | 'ABB' | 'ABA' | 'ABC';
+
+export interface IrregularVerbEntry {
+  id: string;
+  base: string;
+  pastSimple: string;
+  pastParticiple: string;
+  acceptedPastSimple?: string[];
+  acceptedPastParticiple?: string[];
+  level: CEFRLevel;
+  pattern: IrregularVerbPattern;
+  meaningNote: string;
+  example: string;
+  pitfall?: string;
+}
+
+export type VocabularyCategory =
+  | 'topic_lexis'
+  | 'phrasal_verb'
+  | 'collocation_idiom'
+  | 'word_family';
+
+export interface VocabularyEntry {
+  id: string;
+  headword: string;
+  partOfSpeech: string;
+  level: CEFRLevel;
+  topic: string;
+  category: VocabularyCategory;
+  definition: string;
+  collocations?: string[];
+  wordFamily?: string[];
+  example: string;
+  registerNote?: string;
+  quizPrompt: string;
+  acceptedQuizAnswers: string[];
+}
+
+export interface LexicalMasteryState {
+  masteredVerbIds: string[];
+  masteredVocabIds: string[];
+  reviewVocabIds: string[];
+  updatedAt: string;
+}
+
+export interface BlockExam {
+  id: string;
+  kind: 'block';
+  level: CEFRLevel;
+  category: string;
+  title: string;
+  subtitle: string;
+  recommendedMinutes: number;
+  passThresholdPercent: number;
+  coveredUnitIds: string[];
+  groups: ExerciseGroup[];
+}
+
+export interface ReadingTaskGroup {
+  id: string;
+  title: string;
+  instructions: string;
+  type: 'multiple_choice' | 'gap_fill';
+  optionBank?: string[];
+  items: ExerciseItem[];
+}
+
+export interface ReadingPassage {
+  id: string;
+  title: string;
+  genre: string;
+  paragraphs: string[];
+  tasks: ReadingTaskGroup[];
+}
+
+export interface WritingCheckpoint {
+  id: string;
+  label: string;
+  keywords: string[];
+}
+
+export interface MediationTaskSpec {
+  id: string;
+  title: string;
+  scenario: string;
+  sourceTitle: string;
+  sourceType: 'infographic' | 'notice_board' | 'comparative_notes' | 'dual_excerpts';
+  sourceItems: { heading: string; bullets: string[] }[];
+  instructions: string[];
+  targetRegister: 'informal' | 'semi-formal' | 'formal';
+  minWords: number;
+  maxWords: number;
+  checkpoints: WritingCheckpoint[];
+  expectedStructures: string[];
+  modelAnswer: string;
+  modelNotes: string[];
+}
+
+export interface WritingTaskSpec {
+  id: string;
+  taskNumber: 1 | 2;
+  taskType: 'coproduction' | 'production';
+  genre: 'email' | 'formal_letter' | 'article' | 'review' | 'report' | 'proposal' | 'essay';
+  title: string;
+  scenario: string;
+  stimulusText?: string;
+  bulletPrompts: string[];
+  targetRegister: 'informal' | 'neutral' | 'semi-formal' | 'formal';
+  minWords: number;
+  maxWords: number;
+  checkpoints: WritingCheckpoint[];
+  expectedStructures: string[];
+  modelAnswer: string;
+  modelNotes: string[];
+}
+
+export interface RubricBandScores {
+  taskFulfillment: number;
+  registerAndTone: number;
+  cohesionAndOrganization: number;
+  rangeAndAccuracy: number;
+}
+
+export interface WritingAutoEvaluation {
+  wordCount: number;
+  wordCountStatus: 'under' | 'optimal' | 'over';
+  paragraphCount: number;
+  hasExpectedFormatting: boolean;
+  coveredCheckpointIds: string[];
+  missedCheckpointIds: string[];
+  detectedConnectors: string[];
+  detectedLevelStructures: string[];
+  lexicalDiversityRatio: number;
+  autoScoreOutOf20: number;
+  suggestedRubric: RubricBandScores;
+  feedbackBullets: string[];
+}
+
+export interface LevelMockExam {
+  id: string;
+  kind: 'level';
+  level: CEFRLevel;
+  title: string;
+  subtitle: string;
+  recommendedMinutes: number;
+  passThresholdPercent: number;
+  readingPassages: ReadingPassage[];
+  useOfEnglishGroups: ExerciseGroup[];
+  mediationTask: MediationTaskSpec;
+  writingTasks: [WritingTaskSpec, WritingTaskSpec];
+}
+
+export type WorkbookExam = BlockExam | LevelMockExam;
+
+export interface ExamAttemptState {
+  examId: string;
+  kind: 'block' | 'level';
+  level: CEFRLevel;
+  objectiveDrafts: Record<string, string>;
+  objectiveEvaluations: Record<string, EvaluationResult>;
+  writtenDrafts: Record<string, string>;
+  writtenAutoEvals: Record<string, WritingAutoEvaluation>;
+  writtenRubrics: Record<string, RubricBandScores>;
+  submitted: boolean;
+  overallPercent: number;
+  bestPercent: number;
+  passed: boolean;
+  completedAt?: string;
+  updatedAt: string;
 }
 
 export interface WorkbookBackupData {
@@ -136,4 +310,6 @@ export interface WorkbookBackupData {
   mistakes: MistakeEntry[];
   packs: WorkbookPack[];
   settings: AppSettings;
+  exams?: ExamAttemptState[];
+  lexical?: LexicalMasteryState;
 }

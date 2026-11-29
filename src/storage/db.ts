@@ -3,6 +3,8 @@ import type {
   AppSettings,
   CEFRLevel,
   EvaluationResult,
+  ExamAttemptState,
+  LexicalMasteryState,
   MistakeEntry,
   UnitProgressState,
   WorkbookBackupData,
@@ -26,16 +28,33 @@ interface WorkbookDBSchema extends DBSchema {
     key: string;
     value: AppSettings;
   };
+  exams: {
+    key: string;
+    value: ExamAttemptState;
+  };
+  lexical: {
+    key: string;
+    value: LexicalMasteryState;
+  };
 }
 
 const DB_NAME = 'english-grammar-workbook-db';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const SETTINGS_KEY = 'app-settings';
+const LEXICAL_KEY = 'lexical-mastery';
 const FALLBACK_KEY = 'english-grammar-workbook-fallback-v1';
 
 const DEFAULT_SETTINGS: AppSettings = {
   theme: 'light',
   examMode: false,
+  collapsedSections: [],
+};
+
+export const DEFAULT_LEXICAL_MASTERY: LexicalMasteryState = {
+  masteredVerbIds: [],
+  masteredVocabIds: [],
+  reviewVocabIds: [],
+  updatedAt: '',
 };
 
 let dbPromise: Promise<IDBPDatabase<WorkbookDBSchema> | null> | null = null;
@@ -61,6 +80,12 @@ async function getDB(): Promise<IDBPDatabase<WorkbookDBSchema> | null> {
         if (!db.objectStoreNames.contains('settings')) {
           db.createObjectStore('settings');
         }
+        if (!db.objectStoreNames.contains('exams')) {
+          db.createObjectStore('exams', { keyPath: 'examId' });
+        }
+        if (!db.objectStoreNames.contains('lexical')) {
+          db.createObjectStore('lexical');
+        }
       },
     }).catch(() => null);
   }
@@ -72,13 +97,23 @@ interface FallbackStore {
   mistakes: Record<string, MistakeEntry>;
   packs: Record<string, WorkbookPack>;
   settings: AppSettings;
+  exams?: Record<string, ExamAttemptState>;
+  lexical?: LexicalMasteryState;
 }
 
 function readFallback(): FallbackStore {
   try {
     const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(FALLBACK_KEY) : null;
     if (raw) {
-      return JSON.parse(raw) as FallbackStore;
+      const parsed = JSON.parse(raw) as FallbackStore;
+      return {
+        progress: parsed.progress ?? {},
+        mistakes: parsed.mistakes ?? {},
+        packs: parsed.packs ?? {},
+        settings: parsed.settings ?? { ...DEFAULT_SETTINGS },
+        exams: parsed.exams ?? {},
+        lexical: parsed.lexical ?? { ...DEFAULT_LEXICAL_MASTERY },
+      };
     }
   } catch {
     // ignore storage parse errors
@@ -88,6 +123,8 @@ function readFallback(): FallbackStore {
     mistakes: {},
     packs: {},
     settings: { ...DEFAULT_SETTINGS },
+    exams: {},
+    lexical: { ...DEFAULT_LEXICAL_MASTERY },
   };
 }
 
@@ -203,20 +240,70 @@ export async function saveSettings(settings: AppSettings): Promise<void> {
   await db.put('settings', settings, SETTINGS_KEY);
 }
 
+export async function loadAllExams(): Promise<ExamAttemptState[]> {
+  const db = await getDB();
+  if (!db) return Object.values(readFallback().exams ?? {});
+  return db.getAll('exams');
+}
+
+export async function saveExamAttempt(attempt: ExamAttemptState): Promise<void> {
+  const db = await getDB();
+  if (!db) {
+    const store = readFallback();
+    store.exams = { ...(store.exams ?? {}), [attempt.examId]: attempt };
+    writeFallback(store);
+    return;
+  }
+  await db.put('exams', attempt);
+}
+
+export async function deleteExamAttempt(examId: string): Promise<void> {
+  const db = await getDB();
+  if (!db) {
+    const store = readFallback();
+    if (store.exams) delete store.exams[examId];
+    writeFallback(store);
+    return;
+  }
+  await db.delete('exams', examId);
+}
+
+export async function loadLexicalMastery(): Promise<LexicalMasteryState> {
+  const db = await getDB();
+  if (!db) return readFallback().lexical ?? { ...DEFAULT_LEXICAL_MASTERY };
+  const saved = await db.get('lexical', LEXICAL_KEY);
+  return saved ?? { ...DEFAULT_LEXICAL_MASTERY };
+}
+
+export async function saveLexicalMastery(lexical: LexicalMasteryState): Promise<void> {
+  const db = await getDB();
+  if (!db) {
+    const store = readFallback();
+    store.lexical = lexical;
+    writeFallback(store);
+    return;
+  }
+  await db.put('lexical', lexical, LEXICAL_KEY);
+}
+
 export async function exportAllData(): Promise<WorkbookBackupData> {
-  const [progress, mistakes, packs, settings] = await Promise.all([
+  const [progress, mistakes, packs, settings, exams, lexical] = await Promise.all([
     loadAllProgress(),
     loadAllMistakes(),
     loadCustomPacks(),
     loadSettings(),
+    loadAllExams(),
+    loadLexicalMastery(),
   ]);
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     exportedAt: new Date().toISOString(),
     progress,
     mistakes,
     packs,
     settings,
+    exams,
+    lexical,
   };
 }
 
@@ -231,25 +318,33 @@ export async function importAllData(backup: WorkbookBackupData): Promise<void> {
       mistakes: {},
       packs: {},
       settings: backup.settings ?? { ...DEFAULT_SETTINGS },
+      exams: {},
+      lexical: backup.lexical ?? { ...DEFAULT_LEXICAL_MASTERY },
     };
     for (const p of backup.progress ?? []) store.progress[p.unitId] = p;
     for (const m of backup.mistakes ?? []) store.mistakes[m.itemKey] = m;
     for (const pk of backup.packs ?? []) store.packs[pk.packId] = pk;
+    for (const ex of backup.exams ?? []) store.exams![ex.examId] = ex;
     writeFallback(store);
     return;
   }
 
-  const tx = db.transaction(['progress', 'mistakes', 'packs', 'settings'], 'readwrite');
+  const tx = db.transaction(['progress', 'mistakes', 'packs', 'settings', 'exams', 'lexical'], 'readwrite');
   await Promise.all([
     tx.objectStore('progress').clear(),
     tx.objectStore('mistakes').clear(),
     tx.objectStore('packs').clear(),
+    tx.objectStore('exams').clear(),
   ]);
   for (const p of backup.progress ?? []) await tx.objectStore('progress').put(p);
   for (const m of backup.mistakes ?? []) await tx.objectStore('mistakes').put(m);
   for (const pk of backup.packs ?? []) await tx.objectStore('packs').put(pk);
+  for (const ex of backup.exams ?? []) await tx.objectStore('exams').put(ex);
   if (backup.settings) {
     await tx.objectStore('settings').put(backup.settings, SETTINGS_KEY);
+  }
+  if (backup.lexical) {
+    await tx.objectStore('lexical').put(backup.lexical, LEXICAL_KEY);
   }
   await tx.done;
 }
@@ -262,15 +357,19 @@ export async function clearAllData(): Promise<void> {
       mistakes: {},
       packs: {},
       settings: { ...DEFAULT_SETTINGS },
+      exams: {},
+      lexical: { ...DEFAULT_LEXICAL_MASTERY },
     });
     return;
   }
-  const tx = db.transaction(['progress', 'mistakes', 'packs', 'settings'], 'readwrite');
+  const tx = db.transaction(['progress', 'mistakes', 'packs', 'settings', 'exams', 'lexical'], 'readwrite');
   await Promise.all([
     tx.objectStore('progress').clear(),
     tx.objectStore('mistakes').clear(),
     tx.objectStore('packs').clear(),
     tx.objectStore('settings').clear(),
+    tx.objectStore('exams').clear(),
+    tx.objectStore('lexical').clear(),
   ]);
   await tx.done;
 }

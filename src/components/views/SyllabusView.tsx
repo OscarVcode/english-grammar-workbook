@@ -1,11 +1,26 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, CheckCircle2, Clock, Search, Sparkles } from 'lucide-react';
+import {
+  ArrowRight,
+  Award,
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
+  ChevronsDownUp,
+  ChevronsUpDown,
+  Clock,
+  FileCheck2,
+  GraduationCap,
+  Search,
+  Sparkles,
+} from 'lucide-react';
 import { getUnitMaxScore, getUnitTotalItems, LEVEL_METADATA } from '../../data/curriculum';
+import { getBlockExamForSection, getLevelExam } from '../../data/exams';
 import { useWorkbook } from '../../context/WorkbookContext';
 import type { CEFRLevel, ExerciseType, WorkbookUnit } from '../../types/workbook';
 
 interface SyllabusViewProps {
   onOpenUnit: (unitId: string) => void;
+  onOpenExam: (examId: string) => void;
 }
 
 const LEVELS: ('ALL' | CEFRLevel)[] = ['ALL', 'B1', 'B2', 'C1', 'C2'];
@@ -18,8 +33,17 @@ const TYPE_LABELS: Record<ExerciseType, string> = {
   multiple_choice: 'Multiple Choice',
 };
 
-export function SyllabusView({ onOpenUnit }: SyllabusViewProps) {
-  const { units, progressMap, getLevelStats } = useWorkbook();
+export function SyllabusView({ onOpenUnit, onOpenExam }: SyllabusViewProps) {
+  const {
+    units,
+    progressMap,
+    getLevelStats,
+    settings,
+    toggleSectionCollapsed,
+    setAllSectionsCollapsed,
+    examAttemptsMap,
+  } = useWorkbook();
+
   const [selectedLevel, setSelectedLevel] = useState<'ALL' | CEFRLevel>('ALL');
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [statusFilter, setStatusFilter] = useState<'all' | 'todo' | 'in_progress' | 'done'>('all');
@@ -77,6 +101,25 @@ export function SyllabusView({ onOpenUnit }: SyllabusViewProps) {
     return groups;
   }, [filteredUnits]);
 
+  const collapsedSet = useMemo(
+    () => new Set(settings.collapsedSections ?? []),
+    [settings.collapsedSections]
+  );
+
+  const hasActiveSearch = query.trim().length > 0;
+  const sectionKeys = useMemo(() => groupedSections.map((g) => g.key), [groupedSections]);
+
+  // Identify the final block index of each CEFR level to place its Full Level Mock Exam banner cleanly
+  const lastGroupKeyByLevel = useMemo(() => {
+    const map = new Map<CEFRLevel, string>();
+    for (const g of groupedSections) {
+      map.set(g.level, g.key);
+    }
+    return map;
+  }, [groupedSections]);
+
+  const showFullLevelExams = selectedCategory === 'ALL' && statusFilter === 'all' && !hasActiveSearch;
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
       {/* Header Banner */}
@@ -85,13 +128,13 @@ export function SyllabusView({ onOpenUnit }: SyllabusViewProps) {
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1B2A4A]/10 px-3 py-1 text-xs font-semibold text-[#1B2A4A] dark:bg-amber-500/15 dark:text-amber-300">
               <Sparkles className="h-3.5 w-3.5" />
-              Structured Grammar Reference + Use of English
+              Structured Grammar Reference + Block & Level Exams
             </span>
             <h2 className="mt-2 font-serif text-2xl font-bold tracking-tight text-[#1B2A4A] sm:text-3xl dark:text-white">
               English Grammar Workbook
             </h2>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-              Single-focus atomic lessons paired with progressive workbook drills from B1 Intermediate to C2 Proficiency.
+              Single-focus atomic lessons, end-of-block consolidation tests, and full CEFR mock exams from B1 to C2.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -204,7 +247,34 @@ export function SyllabusView({ onOpenUnit }: SyllabusViewProps) {
         )}
       </div>
 
-      {/* Grouped Unit Cards */}
+      {/* Expand / Collapse Controls */}
+      {groupedSections.length > 0 && !hasActiveSearch && (
+        <div className="mb-4 flex items-center justify-between px-1">
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            {groupedSections.length} thematic {groupedSections.length === 1 ? 'section' : 'sections'}
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setAllSectionsCollapsed(sectionKeys, false)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E6E1D6] bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-[#283349] dark:bg-[#161D2C] dark:text-slate-200"
+            >
+              <ChevronsUpDown className="h-3.5 w-3.5" />
+              Expand all
+            </button>
+            <button
+              type="button"
+              onClick={() => setAllSectionsCollapsed(sectionKeys, true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E6E1D6] bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-[#283349] dark:bg-[#161D2C] dark:text-slate-200"
+            >
+              <ChevronsDownUp className="h-3.5 w-3.5" />
+              Collapse all
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Collapsible Grouped Sections */}
       {groupedSections.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[#E6E1D6] bg-white p-10 text-center dark:border-[#283349] dark:bg-[#161D2C]">
           <p className="font-medium text-slate-700 dark:text-slate-300">No units match your current filters.</p>
@@ -222,44 +292,175 @@ export function SyllabusView({ onOpenUnit }: SyllabusViewProps) {
           </button>
         </div>
       ) : (
-        <div className="space-y-8">
+        <div className="space-y-5">
           {groupedSections.map((group) => {
+            const isCollapsed = !hasActiveSearch && collapsedSet.has(group.key);
             const doneInBlock = group.units.filter((u) => {
               const prog = progressMap[u.id];
               const total = getUnitTotalItems(u);
               const checked = Object.values(prog?.evaluations ?? {}).filter((e) => e.status !== 'empty').length;
               return total > 0 && checked === total;
             }).length;
+            const blockPct =
+              group.units.length > 0 ? Math.round((doneInBlock / group.units.length) * 100) : 0;
+
+            const blockExam = getBlockExamForSection(group.level, group.category);
+            const blockAttempt = blockExam ? examAttemptsMap[blockExam.id] : undefined;
+            const showLevelExamAfter =
+              showFullLevelExams && lastGroupKeyByLevel.get(group.level) === group.key;
+            const levelExam = showLevelExamAfter ? getLevelExam(group.level) : null;
+            const levelAttempt = levelExam ? examAttemptsMap[levelExam.id] : undefined;
 
             return (
-              <section key={group.key}>
-                <div className="mb-3 flex items-center justify-between border-b border-[#E6E1D6] pb-2 dark:border-[#283349]">
-                  <div className="flex items-center gap-2.5">
-                    <span
-                      className={`rounded-md border px-2 py-0.5 text-[11px] font-bold ${LEVEL_METADATA[group.level].badgeClass}`}
-                    >
-                      {group.level}
-                    </span>
-                    <h3 className="font-serif text-base font-bold text-[#1B2A4A] sm:text-lg dark:text-white">
-                      {group.category}
-                    </h3>
-                  </div>
-                  <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                    {doneInBlock}/{group.units.length} completed
-                  </span>
-                </div>
+              <div key={group.key} className="space-y-4">
+                <section className="rounded-2xl border border-[#E6E1D6] bg-white/70 shadow-2xs dark:border-[#283349] dark:bg-[#131A28]/70">
+                  {/* Clickable Accordion Header */}
+                  <button
+                    type="button"
+                    aria-expanded={!isCollapsed}
+                    onClick={() => toggleSectionCollapsed(group.key)}
+                    className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition hover:bg-white rounded-2xl sm:px-5 dark:hover:bg-[#161D2C]"
+                  >
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      {isCollapsed ? (
+                        <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
+                      ) : (
+                        <ChevronDown className="h-4 w-4 shrink-0 text-[#1B2A4A] dark:text-amber-400" />
+                      )}
+                      <span
+                        className={`shrink-0 rounded-md border px-2 py-0.5 text-[11px] font-bold ${LEVEL_METADATA[group.level].badgeClass}`}
+                      >
+                        {group.level}
+                      </span>
+                      <h3 className="truncate font-serif text-base font-bold text-[#1B2A4A] sm:text-lg dark:text-white">
+                        {group.category}
+                      </h3>
+                    </div>
 
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                  {group.units.map((unit) => (
-                    <UnitCard
-                      key={unit.id}
-                      unit={unit}
-                      progress={progressMap[unit.id]}
-                      onOpen={() => onOpenUnit(unit.id)}
-                    />
-                  ))}
-                </div>
-              </section>
+                    <div className="flex shrink-0 items-center gap-3">
+                      {blockAttempt?.passed && (
+                        <span className="hidden items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800 sm:inline-flex dark:bg-emerald-950/60 dark:text-emerald-300">
+                          <CheckCircle2 className="h-3 w-3" />
+                          Exam {blockAttempt.bestPercent}%
+                        </span>
+                      )}
+                      <div className="hidden items-center gap-2 sm:flex">
+                        <div className="h-1.5 w-16 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                          <div
+                            className={`h-full rounded-full ${LEVEL_METADATA[group.level].barClass}`}
+                            style={{ width: `${blockPct}%` }}
+                          />
+                        </div>
+                      </div>
+                      <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                        {doneInBlock}/{group.units.length} units
+                      </span>
+                    </div>
+                  </button>
+
+                  {/* Collapsible Body */}
+                  {!isCollapsed && (
+                    <div className="border-t border-[#E6E1D6] p-4 sm:p-5 space-y-5 dark:border-[#283349]">
+                      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                        {group.units.map((unit) => (
+                          <UnitCard
+                            key={unit.id}
+                            unit={unit}
+                            progress={progressMap[unit.id]}
+                            onOpen={() => onOpenUnit(unit.id)}
+                          />
+                        ))}
+                      </div>
+
+                      {/* End-of-Block Exam Card */}
+                      {blockExam && (
+                        <div className="flex flex-col justify-between gap-4 rounded-xl border border-[#1B2A4A]/20 bg-[#FAF8F5] p-4 sm:flex-row sm:items-center dark:border-amber-500/30 dark:bg-[#0F141F]">
+                          <div className="flex items-start gap-3">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1B2A4A] text-white dark:bg-amber-600">
+                              <FileCheck2 className="h-5 w-5" />
+                            </div>
+                            <div>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-[#1B2A4A] dark:text-amber-300">
+                                  End-of-Block Assessment · {blockExam.coveredUnitIds.length} Units
+                                </span>
+                                {blockAttempt?.submitted && (
+                                  <span
+                                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                      blockAttempt.passed
+                                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                        : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                                    }`}
+                                  >
+                                    Best: {blockAttempt.bestPercent}% {blockAttempt.passed ? '(Passed)' : ''}
+                                  </span>
+                                )}
+                              </div>
+                              <h4 className="mt-0.5 font-serif text-sm font-bold text-[#1B2A4A] sm:text-base dark:text-white">
+                                {blockExam.title}
+                              </h4>
+                              <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
+                                {blockExam.groups.reduce((acc, g) => acc + g.items.length, 0)} exam questions ·{' '}
+                                {blockExam.recommendedMinutes} min recommended · Unit-by-unit diagnostic
+                              </p>
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => onOpenExam(blockExam.id)}
+                            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#1B2A4A] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#273B66] dark:bg-amber-600 dark:hover:bg-amber-500"
+                          >
+                            {blockAttempt?.submitted ? 'Review / Retake Exam' : 'Take Block Exam'}
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </section>
+
+                {/* Full Level Mock Exam Banner at the end of each CEFR level */}
+                {levelExam && (
+                  <div className="rounded-2xl border-2 border-[#1B2A4A]/25 bg-gradient-to-r from-[#1B2A4A] to-[#273D6B] p-5 text-white shadow-sm sm:p-6 dark:border-amber-500/40 dark:from-[#1B2436] dark:to-[#243049]">
+                    <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+                      <div className="flex items-start gap-3.5">
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-amber-300">
+                          <GraduationCap className="h-6 w-6" />
+                        </div>
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="rounded-md bg-white/15 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-200">
+                              Full {levelExam.level} Written Mock Exam (No Listening)
+                            </span>
+                            {levelAttempt?.submitted && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/20 px-2.5 py-0.5 text-[11px] font-bold text-emerald-200">
+                                <Award className="h-3.5 w-3.5" />
+                                Best: {levelAttempt.bestPercent}%
+                              </span>
+                            )}
+                          </div>
+                          <h3 className="mt-1 font-serif text-lg font-bold sm:text-xl">
+                            {levelExam.title}
+                          </h3>
+                          <p className="mt-1 text-xs text-slate-200">
+                            4 Official-Style Written Papers: Reading Comprehension · Use of English · Written Mediation · Writing Production (Coproduction + Essay/Article) with 100% offline smart grading.
+                          </p>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => onOpenExam(levelExam.id)}
+                        className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-bold text-slate-950 shadow-sm transition hover:bg-amber-400"
+                      >
+                        {levelAttempt?.submitted ? `Open ${levelExam.level} Mock Exam` : `Start Full ${levelExam.level} Exam`}
+                        <ArrowRight className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
             );
           })}
         </div>

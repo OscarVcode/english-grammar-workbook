@@ -1,19 +1,25 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { BUILT_IN_UNITS, findUnitItem, getUnitMaxScore } from '../data/curriculum';
 import { evaluateAnswer } from '../engine/answerEvaluator';
+import { computeLevelExamBreakdown, gradeBlockExam, gradeLevelMockExam } from '../engine/examScoring';
 import { mergeWorkbookStates, pullCloudState, pushCloudState } from '../storage/cloudSync';
 import {
   buildUpdatedMistakeEntry,
   clearAllData,
+  DEFAULT_LEXICAL_MASTERY,
   deleteCustomPack,
   deleteUnitProgress,
   exportAllData,
   importAllData,
+  loadAllExams,
   loadAllMistakes,
   loadAllProgress,
   loadCustomPacks,
+  loadLexicalMastery,
   loadSettings,
   saveCustomPack,
+  saveExamAttempt,
+  saveLexicalMastery,
   saveMistakeEntry,
   saveSettings,
   saveUnitProgress,
@@ -22,15 +28,20 @@ import type {
   AppSettings,
   CEFRLevel,
   EvaluationResult,
+  ExamAttemptState,
   ExerciseGroup,
+  LevelMockExam,
+  LexicalMasteryState,
   MistakeEntry,
+  RubricBandScores,
   UnitProgressState,
   WorkbookBackupData,
+  WorkbookExam,
   WorkbookPack,
   WorkbookUnit,
 } from '../types/workbook';
 
-export type ActiveTab = 'syllabus' | 'quick' | 'mistakes' | 'packs';
+export type ActiveTab = 'syllabus' | 'exams' | 'verbs' | 'vocabulary' | 'quick' | 'mistakes' | 'packs';
 export type SyncStatus = 'local' | 'syncing' | 'synced' | 'offline' | 'error';
 
 interface WorkbookContextValue {
@@ -40,6 +51,8 @@ interface WorkbookContextValue {
   mistakes: MistakeEntry[];
   activeMistakes: MistakeEntry[];
   settings: AppSettings;
+  examAttemptsMap: Record<string, ExamAttemptState>;
+  lexical: LexicalMasteryState;
   isLoaded: boolean;
   syncStatus: SyncStatus;
   updateDraft: (unitId: string, itemId: string, value: string) => void;
@@ -53,6 +66,18 @@ interface WorkbookContextValue {
   removeCustomPack: (packId: string) => Promise<void>;
   toggleTheme: () => void;
   toggleExamMode: () => void;
+  toggleSectionCollapsed: (sectionKey: string) => void;
+  setAllSectionsCollapsed: (keys: string[], collapsed: boolean) => void;
+  updateExamObjectiveDraft: (exam: WorkbookExam, itemId: string, value: string) => void;
+  updateExamWrittenDraft: (exam: WorkbookExam, taskId: string, value: string) => void;
+  updateExamRubric: (exam: LevelMockExam, taskId: string, rubric: RubricBandScores) => void;
+  submitExam: (exam: WorkbookExam) => ExamAttemptState;
+  resetExamAttempt: (exam: WorkbookExam) => void;
+  toggleVerbMastered: (verbId: string) => void;
+  markVerbMastered: (verbId: string, mastered: boolean) => void;
+  toggleVocabMastered: (vocabId: string) => void;
+  markVocabMastered: (vocabId: string, mastered: boolean) => void;
+  toggleVocabReview: (vocabId: string) => void;
   exportBackup: () => Promise<WorkbookBackupData>;
   restoreBackup: (backup: WorkbookBackupData) => Promise<void>;
   resetEverything: () => Promise<void>;
@@ -82,6 +107,24 @@ function computeScoreSummary(unit: WorkbookUnit, evaluations: Record<string, Eva
   };
 }
 
+function createEmptyExamAttempt(exam: WorkbookExam): ExamAttemptState {
+  return {
+    examId: exam.id,
+    kind: exam.kind,
+    level: exam.level,
+    objectiveDrafts: {},
+    objectiveEvaluations: {},
+    writtenDrafts: {},
+    writtenAutoEvals: {},
+    writtenRubrics: {},
+    submitted: false,
+    overallPercent: 0,
+    bestPercent: 0,
+    passed: false,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
 export function WorkbookProvider({
   children,
   authenticatedUserId,
@@ -92,19 +135,28 @@ export function WorkbookProvider({
   const [progressMap, setProgressMap] = useState<Record<string, UnitProgressState>>({});
   const [mistakesMap, setMistakesMap] = useState<Record<string, MistakeEntry>>({});
   const [customPacks, setCustomPacks] = useState<WorkbookPack[]>([]);
-  const [settings, setSettings] = useState<AppSettings>({ theme: 'light', examMode: false });
+  const [settings, setSettings] = useState<AppSettings>({
+    theme: 'light',
+    examMode: false,
+    collapsedSections: [],
+  });
+  const [examAttemptsMap, setExamAttemptsMap] = useState<Record<string, ExamAttemptState>>({});
+  const [lexical, setLexical] = useState<LexicalMasteryState>({ ...DEFAULT_LEXICAL_MASTERY });
   const [isLoaded, setIsLoaded] = useState(false);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('local');
   const hydratedUserRef = useRef<string | null>(null);
   const suppressNextPushRef = useRef(false);
 
   const loadFromStorage = useCallback(async () => {
-    const [progressList, mistakesList, packsList, savedSettings] = await Promise.all([
-      loadAllProgress(),
-      loadAllMistakes(),
-      loadCustomPacks(),
-      loadSettings(),
-    ]);
+    const [progressList, mistakesList, packsList, savedSettings, examsList, savedLexical] =
+      await Promise.all([
+        loadAllProgress(),
+        loadAllMistakes(),
+        loadCustomPacks(),
+        loadSettings(),
+        loadAllExams(),
+        loadLexicalMastery(),
+      ]);
 
     const pMap: Record<string, UnitProgressState> = {};
     for (const p of progressList) pMap[p.unitId] = p;
@@ -112,10 +164,18 @@ export function WorkbookProvider({
     const mMap: Record<string, MistakeEntry> = {};
     for (const m of mistakesList) mMap[m.itemKey] = m;
 
+    const eMap: Record<string, ExamAttemptState> = {};
+    for (const e of examsList) eMap[e.examId] = e;
+
     setProgressMap(pMap);
     setMistakesMap(mMap);
     setCustomPacks(packsList);
-    setSettings(savedSettings);
+    setSettings({
+      ...savedSettings,
+      collapsedSections: savedSettings.collapsedSections ?? [],
+    });
+    setExamAttemptsMap(eMap);
+    setLexical(savedLexical);
     setIsLoaded(true);
   }, []);
 
@@ -197,12 +257,14 @@ export function WorkbookProvider({
       setSyncStatus('syncing');
       try {
         const snapshot: WorkbookBackupData = {
-          schemaVersion: 1,
+          schemaVersion: 2,
           exportedAt: new Date().toISOString(),
           progress: Object.values(progressMap),
           mistakes: Object.values(mistakesMap),
           packs: customPacks,
           settings,
+          exams: Object.values(examAttemptsMap),
+          lexical,
         };
         await pushCloudState(authenticatedUserId, snapshot);
         setSyncStatus('synced');
@@ -212,7 +274,7 @@ export function WorkbookProvider({
     }, 1000);
 
     return () => window.clearTimeout(timer);
-  }, [authenticatedUserId, isLoaded, progressMap, mistakesMap, customPacks, settings]);
+  }, [authenticatedUserId, isLoaded, progressMap, mistakesMap, customPacks, settings, examAttemptsMap, lexical]);
 
   const units = useMemo<WorkbookUnit[]>(() => {
     const extraUnits = customPacks.flatMap((pack) =>
@@ -449,6 +511,235 @@ export function WorkbookProvider({
     });
   }, []);
 
+  const toggleSectionCollapsed = useCallback((sectionKey: string) => {
+    setSettings((prev) => {
+      const current = new Set(prev.collapsedSections ?? []);
+      if (current.has(sectionKey)) {
+        current.delete(sectionKey);
+      } else {
+        current.add(sectionKey);
+      }
+      const next: AppSettings = { ...prev, collapsedSections: Array.from(current) };
+      void saveSettings(next);
+      return next;
+    });
+  }, []);
+
+  const setAllSectionsCollapsed = useCallback((keys: string[], collapsed: boolean) => {
+    setSettings((prev) => {
+      const current = new Set(prev.collapsedSections ?? []);
+      for (const k of keys) {
+        if (collapsed) current.add(k);
+        else current.delete(k);
+      }
+      const next: AppSettings = { ...prev, collapsedSections: Array.from(current) };
+      void saveSettings(next);
+      return next;
+    });
+  }, []);
+
+  const updateExamObjectiveDraft = useCallback(
+    (exam: WorkbookExam, itemId: string, value: string) => {
+      setExamAttemptsMap((prev) => {
+        const current = prev[exam.id] ?? createEmptyExamAttempt(exam);
+        const updated: ExamAttemptState = {
+          ...current,
+          objectiveDrafts: { ...current.objectiveDrafts, [itemId]: value },
+          updatedAt: new Date().toISOString(),
+        };
+        void saveExamAttempt(updated);
+        return { ...prev, [exam.id]: updated };
+      });
+    },
+    []
+  );
+
+  const updateExamWrittenDraft = useCallback(
+    (exam: WorkbookExam, taskId: string, value: string) => {
+      setExamAttemptsMap((prev) => {
+        const current = prev[exam.id] ?? createEmptyExamAttempt(exam);
+        const updated: ExamAttemptState = {
+          ...current,
+          writtenDrafts: { ...current.writtenDrafts, [taskId]: value },
+          updatedAt: new Date().toISOString(),
+        };
+        void saveExamAttempt(updated);
+        return { ...prev, [exam.id]: updated };
+      });
+    },
+    []
+  );
+
+  const updateExamRubric = useCallback(
+    (exam: LevelMockExam, taskId: string, rubric: RubricBandScores) => {
+      setExamAttemptsMap((prev) => {
+        const current = prev[exam.id] ?? createEmptyExamAttempt(exam);
+        const nextRubrics = { ...current.writtenRubrics, [taskId]: rubric };
+        let overallPercent = current.overallPercent;
+        let bestPercent = current.bestPercent;
+        let passed = current.passed;
+        if (current.submitted) {
+          const breakdown = computeLevelExamBreakdown(
+            exam,
+            current.objectiveEvaluations,
+            current.writtenAutoEvals,
+            nextRubrics
+          );
+          overallPercent = breakdown.overallPercent;
+          bestPercent = Math.max(current.bestPercent, overallPercent);
+          passed = current.passed || overallPercent >= exam.passThresholdPercent;
+        }
+        const updated: ExamAttemptState = {
+          ...current,
+          writtenRubrics: nextRubrics,
+          overallPercent,
+          bestPercent,
+          passed,
+          updatedAt: new Date().toISOString(),
+        };
+        void saveExamAttempt(updated);
+        return { ...prev, [exam.id]: updated };
+      });
+    },
+    []
+  );
+
+  const submitExam = useCallback(
+    (exam: WorkbookExam): ExamAttemptState => {
+      const current = examAttemptsMap[exam.id] ?? createEmptyExamAttempt(exam);
+      const now = new Date().toISOString();
+
+      let updated: ExamAttemptState;
+      if (exam.kind === 'block') {
+        const graded = gradeBlockExam(exam, current.objectiveDrafts);
+        const passed = current.passed || graded.overallPercent >= exam.passThresholdPercent;
+        updated = {
+          ...current,
+          objectiveEvaluations: graded.evaluations,
+          submitted: true,
+          overallPercent: graded.overallPercent,
+          bestPercent: Math.max(current.bestPercent, graded.overallPercent),
+          passed,
+          completedAt: current.completedAt ?? now,
+          updatedAt: now,
+        };
+      } else {
+        const graded = gradeLevelMockExam(
+          exam,
+          current.objectiveDrafts,
+          current.writtenDrafts,
+          current.writtenRubrics
+        );
+        const overallPercent = graded.breakdown.overallPercent;
+        const passed = current.passed || overallPercent >= exam.passThresholdPercent;
+        updated = {
+          ...current,
+          objectiveEvaluations: graded.objectiveEvaluations,
+          writtenAutoEvals: graded.writtenAutoEvals,
+          writtenRubrics: graded.writtenRubrics,
+          submitted: true,
+          overallPercent,
+          bestPercent: Math.max(current.bestPercent, overallPercent),
+          passed,
+          completedAt: current.completedAt ?? now,
+          updatedAt: now,
+        };
+      }
+
+      void saveExamAttempt(updated);
+      setExamAttemptsMap((prev) => ({ ...prev, [exam.id]: updated }));
+      return updated;
+    },
+    [examAttemptsMap]
+  );
+
+  const resetExamAttempt = useCallback((exam: WorkbookExam) => {
+    setExamAttemptsMap((prev) => {
+      const current = prev[exam.id];
+      const updated: ExamAttemptState = {
+        ...createEmptyExamAttempt(exam),
+        bestPercent: current?.bestPercent ?? 0,
+        passed: current?.passed ?? false,
+        completedAt: current?.completedAt,
+      };
+      void saveExamAttempt(updated);
+      return { ...prev, [exam.id]: updated };
+    });
+  }, []);
+
+  const markVerbMastered = useCallback((verbId: string, mastered: boolean) => {
+    setLexical((prev) => {
+      const set = new Set(prev.masteredVerbIds);
+      if (mastered) set.add(verbId);
+      else set.delete(verbId);
+      const next: LexicalMasteryState = {
+        ...prev,
+        masteredVerbIds: Array.from(set),
+        updatedAt: new Date().toISOString(),
+      };
+      void saveLexicalMastery(next);
+      return next;
+    });
+  }, []);
+
+  const toggleVerbMastered = useCallback(
+    (verbId: string) => {
+      const isCurrentlyMastered = lexical.masteredVerbIds.includes(verbId);
+      markVerbMastered(verbId, !isCurrentlyMastered);
+    },
+    [lexical.masteredVerbIds, markVerbMastered]
+  );
+
+  const markVocabMastered = useCallback((vocabId: string, mastered: boolean) => {
+    setLexical((prev) => {
+      const mSet = new Set(prev.masteredVocabIds);
+      const rSet = new Set(prev.reviewVocabIds);
+      if (mastered) {
+        mSet.add(vocabId);
+        rSet.delete(vocabId);
+      } else {
+        mSet.delete(vocabId);
+      }
+      const next: LexicalMasteryState = {
+        ...prev,
+        masteredVocabIds: Array.from(mSet),
+        reviewVocabIds: Array.from(rSet),
+        updatedAt: new Date().toISOString(),
+      };
+      void saveLexicalMastery(next);
+      return next;
+    });
+  }, []);
+
+  const toggleVocabMastered = useCallback(
+    (vocabId: string) => {
+      const isMastered = lexical.masteredVocabIds.includes(vocabId);
+      markVocabMastered(vocabId, !isMastered);
+    },
+    [lexical.masteredVocabIds, markVocabMastered]
+  );
+
+  const toggleVocabReview = useCallback((vocabId: string) => {
+    setLexical((prev) => {
+      const mSet = new Set(prev.masteredVocabIds);
+      const rSet = new Set(prev.reviewVocabIds);
+      if (rSet.has(vocabId)) {
+        rSet.delete(vocabId);
+      } else {
+        rSet.add(vocabId);
+        mSet.delete(vocabId);
+      }
+      const next: LexicalMasteryState = {
+        ...prev,
+        masteredVocabIds: Array.from(mSet),
+        reviewVocabIds: Array.from(rSet),
+        updatedAt: new Date().toISOString(),
+      };
+      void saveLexicalMastery(next);
+      return next;
+    });
+  }, []);
+
   const exportBackup = useCallback(async () => exportAllData(), []);
 
   const restoreBackup = useCallback(
@@ -510,6 +801,8 @@ export function WorkbookProvider({
     mistakes,
     activeMistakes,
     settings,
+    examAttemptsMap,
+    lexical,
     isLoaded,
     syncStatus,
     updateDraft,
@@ -523,6 +816,18 @@ export function WorkbookProvider({
     removeCustomPack,
     toggleTheme,
     toggleExamMode,
+    toggleSectionCollapsed,
+    setAllSectionsCollapsed,
+    updateExamObjectiveDraft,
+    updateExamWrittenDraft,
+    updateExamRubric,
+    submitExam,
+    resetExamAttempt,
+    toggleVerbMastered,
+    markVerbMastered,
+    toggleVocabMastered,
+    markVocabMastered,
+    toggleVocabReview,
     exportBackup,
     restoreBackup,
     resetEverything,
